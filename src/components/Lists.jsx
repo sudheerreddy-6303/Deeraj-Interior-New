@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { useSite } from '../lib/site.jsx';
 
 // Projects and gallery photos with filter tabs. The tabs and the grid sit in different
 // parts of the page, so they share the selected filter through this tiny store.
@@ -10,7 +11,7 @@ const useFilter = (group) => useSyncExternalStore(subscribe, () => filters[group
 
 const TABS = {
   projects: [['all', 'All'], ['apartment', 'Apartments'], ['home', 'Independent homes'], ['kitchen', 'Kitchens']],
-  photos: [['all', 'All'], ['bedroom', 'Bedrooms'], ['living', 'Living rooms'], ['kitchen', 'Kitchens'], ['wardrobe', 'Wardrobes']]
+  photos: [['all', 'Every room'], ['bedroom', 'Bedrooms'], ['living', 'Living rooms'], ['kitchen', 'Kitchens'], ['wardrobe', 'Wardrobes']]
 };
 
 export const PROJECTS = [
@@ -67,12 +68,13 @@ export function ProjectGrid() {
 
 export function PhotoGrid() {
   const f = useFilter('photos');
+  const { img } = useSite(); // photos from the database (Admin → Website → Page images)
   return (
     <div className="row g-4 row-cols-1 row-cols-md-2 row-cols-lg-3">
       {PHOTOS.filter((p) => f === 'all' || p.type === f).map((p) => (
         <div className="col" key={p.file}>
           <div className="ph" style={{ aspectRatio: '3/2' }}>
-            <img src={`/img/${p.file}.jpg`} alt={`${p.caption} by Deeraj Interiors`} loading="lazy" />
+            <img src={img(`gallery.${p.file}`, `/img/${p.file}.jpg`)} alt={`${p.caption} by Deeraj Interiors`} loading="lazy" />
             <span className="cap">{p.caption}</span>
           </div>
         </div>

@@ -82,8 +82,8 @@ const Spinner = () => <span className="spinner-border spinner-border-sm" role="s
 const HERO_FIELDS = [
   { name: 'name', label: 'Full name', placeholder: 'Your name', autoComplete: 'name', required: true, idPrefix: 'h' },
   { name: 'phone', label: 'Mobile number', type: 'tel', placeholder: '10-digit mobile number', autoComplete: 'tel', required: true, idPrefix: 'h', requiredMsg: 'Please add your mobile number.' },
-  { name: 'property', label: 'Property', options: ['2BHK', '3BHK', '4BHK', 'Villa', 'Independent house', 'Office'], idPrefix: 'h' },
-  { name: 'need', label: 'I need', options: ['Full home', 'Kitchen', 'Wardrobes', 'TV unit', 'Renovation'], idPrefix: 'h' }
+  { name: 'property', label: 'Property', options: ['2BHK', '3BHK', '4BHK', 'Villa', 'Independent house', 'Commercial space'], idPrefix: 'h' },
+  { name: 'need', label: 'I need', options: ['Full home', 'Kitchen', 'Wardrobes', 'TV unit', 'Renovation', 'Commercial space'], idPrefix: 'h' }
 ];
 export function HeroForm({ layout = 'card' }) {
   const form = useEnquiry('consultation', HERO_FIELDS);
@@ -192,7 +192,7 @@ const FACTORY_FIELDS = [
 export function FactoryForm() {
   const form = useEnquiry('collaboration', FACTORY_FIELDS);
   const v = form.done;
-  const wa = v ? 'https://wa.me/919000700930?text=' + encodeURIComponent(
+  const wa = v ? 'https://wa.me/' + (window.__DI_WA || '919000700930') + '?text=' + encodeURIComponent(
     'Hi Deeraj Modulars, I would like to request a collaboration.\nName: ' + v.name + (v.company ? '\nCompany: ' + v.company : '') + (v.role ? '\nRole: ' + v.role : '')
     + (v.projectType ? '\nProject type: ' + v.projectType : '') + '\nPhone: ' + v.phone + (v.volume ? '\nExpected volume: ' + v.volume : '')
     + (v.location ? '\nLocation: ' + v.location : '') + (v.message ? '\nMessage: ' + v.message : '')) : '';
@@ -213,6 +213,67 @@ export function FactoryForm() {
           </button>
         </>
       )}
+    </form>
+  );
+}
+
+/* ---------- Franchise page: franchise & business partnership interest form ---------- */
+const FR_FIELDS = [
+  { name: 'name', label: 'Full name *', placeholder: 'Your name', autoComplete: 'name', required: true, idPrefix: 'fr', requiredMsg: 'Please add your full name.' },
+  { name: 'phone', label: 'Mobile / WhatsApp number *', type: 'tel', placeholder: '10-digit mobile number', autoComplete: 'tel', required: true, idPrefix: 'fr', requiredMsg: 'Please add your mobile number.' },
+  { name: 'city', label: 'Preferred city and locality *', placeholder: 'e.g. Vizag – MVP Colony', required: true, idPrefix: 'fr', requiredMsg: 'Please add the city and locality.' },
+  { name: 'budget', label: 'Investment budget *', options: ['Below ₹25 Lakh', '₹25–35 Lakh', '₹35–50 Lakh', 'Above ₹50 Lakh'], placeholderOption: 'Select your budget', required: true, idPrefix: 'fr', requiredMsg: 'Please choose your investment budget.' },
+  { name: 'occupation', label: 'Current occupation or business *', placeholder: 'e.g. Builder, retail business, salaried', required: true, idPrefix: 'fr', requiredMsg: 'Please add your current occupation or business.' },
+  { name: 'showroom', label: 'Showroom availability *', options: ['Own showroom', 'Rented space available', 'Need to identify'], placeholderOption: 'Select', required: true, idPrefix: 'fr', requiredMsg: 'Please choose showroom availability.' },
+  { name: 'start', label: 'When would you like to start? *', options: ['Within 1 month', '1–3 months', '3–6 months', 'Exploring options'], placeholderOption: 'Select', required: true, idPrefix: 'fr', requiredMsg: 'Please choose when you would like to start.' },
+  { name: 'email', label: 'Email address (optional)', type: 'email', autoComplete: 'email', placeholder: 'you@example.com', idPrefix: 'fr' },
+  { name: 'area', label: 'Approx. showroom area (optional)', placeholder: 'e.g. 1,500 sq.ft', idPrefix: 'fr' },
+  { name: 'message', label: 'Consent', idPrefix: 'fr' } // filled by the checkbox below, not shown as a field
+];
+export function FranchiseForm() {
+  const form = useEnquiry('partner', FR_FIELDS);
+  const notify = useToast();
+  const [agree, setAgree] = useState(false);
+  const [agreeErr, setAgreeErr] = useState('');
+  const toggle = (e) => {
+    setAgree(e.target.checked); setAgreeErr('');
+    form.set('message')({ target: { value: e.target.checked ? 'Franchise interest form. Agreed to be contacted by phone or WhatsApp regarding this partnership enquiry.' : '' } });
+  };
+  const submit = (e) => {
+    if (!agree) { e.preventDefault(); setAgreeErr('Please tick the box so our team can contact you.'); notify('Please agree to be contacted by phone or WhatsApp.', 'danger'); return; }
+    form.submit(e);
+  };
+  const F = (i, col) => <Field f={FR_FIELDS[i]} form={form} col={col} />;
+  if (form.done) {
+    return (
+      <div className="fr-done" role="status">
+        <span className="fr-done-ic" aria-hidden="true">✓</span>
+        <h3>Thank you, {form.done.name}!</h3>
+        <p>We have received your franchise interest. Our partnership team will call you on {form.done.phone} shortly.</p>
+      </div>
+    );
+  }
+  return (
+    <form className="fr-form" noValidate onSubmit={submit}>
+      <div className="row g-3">
+        {F(0, 'col-md-6')}{F(1, 'col-md-6')}
+        {F(2, 'col-md-6')}{F(3, 'col-md-6')}
+        {F(4, 'col-md-6')}{F(5, 'col-md-6')}
+        {F(6, 'col-md-6')}{F(8, 'col-md-6')}
+        {F(7, 'col-12')}
+        <div className="col-12">
+          <div className="form-check fr-agree">
+            <input className={'form-check-input' + (agreeErr ? ' is-invalid' : '')} type="checkbox" id="fr-agree" checked={agree} onChange={toggle} aria-describedby={agreeErr ? 'fr-agree-err' : undefined} />
+            <label className="form-check-label" htmlFor="fr-agree">I agree to be contacted by Deeraj Interiors by phone or WhatsApp regarding this partnership enquiry.</label>
+            {agreeErr && <div className="invalid-feedback d-block" id="fr-agree-err">{agreeErr}</div>}
+          </div>
+        </div>
+        <div className="col-12">
+          <button className="btn btn-primary fr-submit" type="submit" disabled={form.busy}>
+            {form.busy ? <><Spinner /> Sending…</> : <>Request partnership details <span aria-hidden="true">→</span></>}
+          </button>
+        </div>
+      </div>
     </form>
   );
 }

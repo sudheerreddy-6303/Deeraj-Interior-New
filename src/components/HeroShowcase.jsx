@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useSite } from '../lib/site.jsx';
 
 // Home hero: full-screen showcase of past projects. The background plays through the
 // project photos with a slow cinematic zoom and pan. If a project has a video, add
@@ -24,12 +25,16 @@ const Svg = ({ children, size = 34 }) => (
 );
 
 export default function HeroShowcase() {
+  // slides, heading and stats come from the database (Admin → Website); built-in values until then
+  const site = useSite();
+  const SLIDES = site.slides || HERO_SLIDES.map((s) => ({ ...s, img: site.file(s.img) }));
   const [i, setI] = useState(0);
   const [paused, setPaused] = useState(false);
   const [cycle, setCycle] = useState(0); // restarts the progress bar animation
   const reduce = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const thumbs = useRef(null);
-  const n = HERO_SLIDES.length;
+  const n = SLIDES.length;
+  useEffect(() => { if (i >= n) setI(0); }, [i, n]); // the slide list can change when the database answers
 
   const go = useCallback((k) => { setI(((k % n) + n) % n); setCycle((c) => c + 1); }, [n]);
 
@@ -67,8 +72,8 @@ export default function HeroShowcase() {
     <section className="hs" aria-roledescription="carousel" aria-label="Our projects" onKeyDown={onKey}
       onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
       <div className="hs-bg" aria-hidden="true">
-        {HERO_SLIDES.map((s, k) => (
-          <div key={s.img} className={'hs-slide' + (k === i ? ' on' : '') + ` kb-${k % 4}`}>
+        {SLIDES.map((s, k) => (
+          <div key={k} className={'hs-slide' + (k === i ? ' on' : '') + ` kb-${k % 4}`}>
             {s.video && k === i
               ? <video src={s.video} poster={s.img} autoPlay muted loop playsInline />
               : <img src={s.img} alt="" loading={k === 0 ? 'eager' : 'lazy'} fetchpriority={k === 0 ? 'high' : undefined} />}
@@ -80,11 +85,11 @@ export default function HeroShowcase() {
       <div className="wrap hs-in">
         <div className="hs-copy">
           <p className="hs-eyebrow">Interior designers in Hyderabad</p>
-          <h1 className="hs-title">Transform Your Space <span>With <em>Elegant Interiors</em></span></h1>
+          <h1 className="hs-title">{site.t('hero.title')} <span>{site.t('hero.with')} <em>{site.t('hero.highlight')}</em></span></h1>
           <ul className="hs-services">
-            <li>Modular Kitchens</li><li>Wardrobes</li><li>Full Home Interiors</li><li>Office Interiors</li>
+            {site.lines('hero.services').map((x) => <li key={x}>{x}</li>)}
           </ul>
-          <p className="hs-tag">Design. Manufacture. Execute.<br />Creating beautiful spaces that inspire living.</p>
+          <p className="hs-tag">{site.lines('hero.tagline').map((x, k) => <span key={k}>{k > 0 && <br />}{x}</span>)}</p>
           <div className="hs-actions">
             <Link className="btn hs-btn-gold" to="/projects">Explore Our Projects <span aria-hidden="true">→</span></Link>
             <Link className="btn hs-btn-line" to="/contact">Get Free Quote</Link>
@@ -92,15 +97,15 @@ export default function HeroShowcase() {
         </div>
 
         <div className="hs-progress" role="tablist" aria-label="Choose project">
-          {HERO_SLIDES.map((s, k) => (
-            <button key={s.img} type="button" role="tab" aria-selected={k === i} aria-label={s.title} onClick={() => go(k)}>
+          {SLIDES.map((s, k) => (
+            <button key={k} type="button" role="tab" aria-selected={k === i} aria-label={s.title} onClick={() => go(k)}>
               <i key={k === i ? `on-${cycle}` : 'off'} className={k === i ? (paused || reduce ? 'fill' : 'run') : k < i ? 'fill' : ''} style={{ animationDuration: `${DURATION}ms` }} />
             </button>
           ))}
         </div>
 
         <div className={'hs-thumbs' + (paused ? ' is-paused' : '')} ref={thumbs}>
-          {HERO_SLIDES.map((s, k) => (
+          {SLIDES.map((s, k) => (
             <button key={s.img} type="button" className={'hs-thumb' + (k === i ? ' on' : '')} onClick={() => go(k)} aria-pressed={k === i} aria-label={`Show ${s.title}`}>
               <img src={s.img} alt="" loading="lazy" />
               <span className="hs-play" aria-hidden="true">
@@ -124,14 +129,15 @@ export default function HeroShowcase() {
       <div className="hs-stats">
         <div className="wrap">
           <div className="hs-stats-in">
-            <div><Svg>{Icon.factory}</Svg><span><b>15,000</b><small>sq.ft modular factory</small></span></div>
-            <div><Svg>{Icon.people}</Svg><span><b>250+</b><small>Happy customers</small></span></div>
-            <div><Svg>{Icon.check}</Svg><span><b>140+</b><small>Projects executed</small></span></div>
-            <div><Svg>{Icon.cal}</Svg><span><b>SINCE 2024</b><small>Interior designers in Hyderabad</small></span></div>
+            <div><Svg>{Icon.factory}</Svg><span><b>{site.t('stat1.value')}</b><small>{site.t('stat1.label')}</small></span></div>
+            {/* hidden on request — remove the comment marks to show it again
+            <div><Svg>{Icon.people}</Svg><span><b>250+</b><small>Happy customers</small></span></div> */}
+            <div><Svg>{Icon.check}</Svg><span><b>{site.t('stat2.value')}</b><small>{site.t('stat2.label')}</small></span></div>
+            <div><Svg>{Icon.cal}</Svg><span><b>{site.t('stat3.value')}</b><small>{site.t('stat3.label')}</small></span></div>
           </div>
         </div>
       </div>
-      <p className="visually-hidden" aria-live="polite">Showing {HERO_SLIDES[i].title}</p>
+      <p className="visually-hidden" aria-live="polite">Showing {(SLIDES[i] || SLIDES[0]).title}</p>
     </section>
   );
 }

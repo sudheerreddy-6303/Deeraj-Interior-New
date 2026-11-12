@@ -250,7 +250,7 @@ function setHidden(id, v) { var e = document.getElementById(id); if (e) e.hidden
   function signTex(big, small, bg, fg) {
     var c = document.createElement('canvas'); c.width = 1024; c.height = 200; var g = c.getContext('2d');
     g.fillStyle = bg; g.fillRect(0, 0, 1024, 200); g.fillStyle = fg; g.textAlign = 'center';
-    g.font = '600 92px Fraunces, Georgia, serif'; g.fillText(big, 512, small ? 108 : 130);
+    g.font = '700 92px Manrope, "Segoe UI", sans-serif'; g.fillText(big, 512, small ? 108 : 130);
     if (small) { g.font = '700 34px Manrope, sans-serif'; g.fillStyle = '#e8b25f'; g.fillText(small, 512, 168); }
     return new THREE.CanvasTexture(c);
   }
@@ -885,12 +885,12 @@ function setHidden(id, v) { var e = document.getElementById(id); if (e) e.hidden
     var F = finishes();
     var b = find(F.shutter, CFG.base).name, u = find(F.shutter, CFG.upper).name, c = find(F.counter, CFG.counter).name, h = find(F.handle, CFG.handle).name;
     setText('lb-base', b); setText('lb-upper', u); setText('lb-counter', c); setText('lb-handle', h);
-    setHref('quote', 'https://wa.me/919000700930?text=' + encodeURIComponent('Hi Deeraj Interiors, I would like a quote for an L-shaped modular kitchen: base shutters ' + b + ', upper shutters ' + u + ', ' + c + ' countertop, ' + h + ' handles.'));
+    setHref('quote', 'https://wa.me/' + (window.__DI_WA || '919000700930') + '?text=' + encodeURIComponent('Hi Deeraj Interiors, I would like a quote for an L-shaped modular kitchen: base shutters ' + b + ', upper shutters ' + u + ', ' + c + ' countertop, ' + h + ' handles.'));
     ['base', 'upper', 'counter', 'handle'].forEach(function (key, i) { var e = document.getElementById('d-lb-' + key); if (e) e.textContent = [b, u, c, h][i]; });
     var d = curDesign(); if (!d) return;
     setText('d-name', d[1]); setText('d-desc', d[2]); setText('d-size', d[3]);
     var txt = 'Hi Deeraj Interiors, I would like a quote for a ' + d[1] + (dCat === 'kitchen' ? ' kitchen' : '') + ': shutters ' + b + ', ' + (dCat === 'kitchen' ? 'upper shutters ' + u + ', ' + c + ' countertop, ' : dCat === 'tv' ? 'back panel ' + u + ', ' + c + ' feature panel, ' : 'accent ' + u + ', ') + h + ' handles.';
-    setHref('d-quote', 'https://wa.me/919000700930?text=' + encodeURIComponent(txt));
+    setHref('d-quote', 'https://wa.me/' + (window.__DI_WA || '919000700930') + '?text=' + encodeURIComponent(txt));
   }
   var dCat = 'kitchen', dType = { kitchen: 'k-l', bedroom: 'b-master', wardrobe: 'w-slide', tv: 'tv-marble' };
   var DSEC = { 'gallery-kitchens': 'kitchen', 'gallery-bedrooms': 'bedroom', 'gallery-wardrobes': 'wardrobe', 'gallery-tvunits': 'tv' };
@@ -923,6 +923,7 @@ function setHidden(id, v) { var e = document.getElementById(id); if (e) e.hidden
     factory: [['st-factory', 'kitchen', {}, 'corner'], ['st-assembly', 'assembly', { spin: true, variant: 'kitchen', onStep: function (s) { document.querySelectorAll('#flow > div').forEach(function (d, i) { d.classList.toggle('on', i === s); }); } }, 'front']],
     projects: [['st-projects', 'towers', { spin: true }, 'front']],
     gallery: [['st-gallery', null, {}, 'front']],
+    design3d: [['st-gallery', null, {}, 'front']],
     partner: [['st-partner', 'storefront', { sway: true }, 'front']],
     store: [['st-store', 'turntable', { spin: true }, 'front']],
     contact: [['st-contact', 'map', {}, 'all']]
@@ -1009,7 +1010,7 @@ function setHidden(id, v) { var e = document.getElementById(id); if (e) e.hidden
     }
     bindStudio();
     cats();
-    if (page === 'gallery') drawTypes();
+    if (page === 'gallery' || page === 'design3d') drawTypes();
     updateLabels();
     mount3D(page);
     return function () {

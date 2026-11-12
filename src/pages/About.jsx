@@ -1,10 +1,12 @@
 import { Link } from 'react-router-dom';
+import { useSite } from '../lib/site.jsx';
 import usePage from '../lib/usePage.js';
 
 // About page. Content and layout come from the Deeraj Interiors design; 3D stages and
 // animations are attached by usePage() after the page renders.
 export default function About() {
   const ref = usePage('about');
+  const { img, wa } = useSite(); // photos from the database (Admin → Website → Page images)
   return (
     <div ref={ref} className="page" id="p-about" data-page="about">
       <section className="ab2-hero">
@@ -45,7 +47,7 @@ export default function About() {
             </div>
             <div>
               <b>
-                <span data-count="140">140</span>
+                <span data-count="250">250</span>
                 +
               </b>
               <span>Projects Execution</span>
@@ -64,7 +66,7 @@ export default function About() {
               <circle cx="12" cy="12" r="9" />
               <path d="M12 7v5l3 2" />
             </svg>
-            Since 2024
+            Since 2021
           </span>
           <h2 className="ab2-st-title">
             {"Interior Designers in Hyderabad Bridging "}
@@ -78,15 +80,15 @@ export default function About() {
           </p>
           <div className="ab2-strip">
             <figure className="ph">
-              <img src="img/kitchen-2.jpg" alt="Modular kitchen by Deeraj Interiors" loading="lazy" />
+              <img src={img('about.1', '/img/kitchen-2.jpg')} alt="Modular kitchen by Deeraj Interiors" loading="lazy" />
               <figcaption>Modular kitchens</figcaption>
             </figure>
             <figure className="ph">
-              <img src="img/wardrobe-2.jpg" alt="Sliding wardrobe by Deeraj Interiors" loading="lazy" />
+              <img src={img('about.2', '/img/wardrobe-2.jpg')} alt="Sliding wardrobe by Deeraj Interiors" loading="lazy" />
               <figcaption>Wardrobes</figcaption>
             </figure>
             <figure className="ph">
-              <img src="img/bedroom-1.jpg" alt="Bedroom interior by Deeraj Interiors" loading="lazy" />
+              <img src={img('about.3', '/img/bedroom-1.jpg')} alt="Bedroom interior by Deeraj Interiors" loading="lazy" />
               <figcaption>Turnkey homes</figcaption>
             </figure>
           </div>
@@ -143,7 +145,7 @@ export default function About() {
           <div className="ab2-team">
             <div className="ab2-tabs" role="tablist" aria-label="Leadership team" aria-orientation="vertical">
               <button type="button" role="tab" id="lt-1" aria-selected="true" aria-controls="lp-1" tabIndex="0">
-                <img src="img/team-shanthi.jpg" alt="" />
+                <img src={img('about.4', '/img/team-shanthi.jpg')} alt="" />
                 <span>
                   <b>Ms. Shanthi</b>
                   <small>{"Founder & Managing Director"}</small>
@@ -157,7 +159,7 @@ export default function About() {
                 </span>
               </button>
               <button type="button" role="tab" id="lt-3" aria-selected="false" aria-controls="lp-3" tabIndex="-1">
-                <img src="img/team-seshagiri.jpg" alt="" />
+                <img src={img('about.5', '/img/team-seshagiri.jpg')} alt="" />
                 <span>
                   <b>Mr. Seshagiri Raju</b>
                   <small>{"CEO & Co-Founder"}</small>
@@ -167,7 +169,7 @@ export default function About() {
             <div className="ab2-panels">
               <article className="ab2-panel" role="tabpanel" id="lp-1" aria-labelledby="lt-1" tabIndex="0">
                 <div className="ab2-photo">
-                  <img src="img/team-shanthi.jpg" alt="Ms. Shanthi, Founder and Managing Director of Deeraj Interiors" />
+                  <img src={img('about.6', '/img/team-shanthi.jpg')} alt="Ms. Shanthi, Founder and Managing Director of Deeraj Interiors" />
                 </div>
                 <div className="ab2-ptext">
                   <span className="role">{"Founder & Managing Director"}</span>
@@ -191,7 +193,7 @@ export default function About() {
               </article>
               <article className="ab2-panel" role="tabpanel" id="lp-3" aria-labelledby="lt-3" tabIndex="0" hidden>
                 <div className="ab2-photo">
-                  <img src="img/team-seshagiri.jpg" alt="Mr. Seshagiri Raju, CEO and Co-Founder of Deeraj Interiors" />
+                  <img src={img('about.7', '/img/team-seshagiri.jpg')} alt="Mr. Seshagiri Raju, CEO and Co-Founder of Deeraj Interiors" />
                 </div>
                 <div className="ab2-ptext">
                   <span className="role">{"CEO & Co-Founder"}</span>
@@ -214,7 +216,7 @@ export default function About() {
             </div>
             <div className="actions">
               <Link className="btn btn-primary" to="/contact">Inquire About Your Project</Link>
-              <a className="btn btn-wa" href="https://wa.me/919000700930">Chat on WhatsApp</a>
+              <a className="btn btn-wa" href={wa()}>Chat on WhatsApp</a>
             </div>
           </div>
         </div>

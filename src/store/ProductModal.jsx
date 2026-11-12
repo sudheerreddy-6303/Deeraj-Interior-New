@@ -29,7 +29,7 @@ export default function ProductModal({ p, color, onColor, settings, catName, car
   const hl = (p.highlights || []).filter(Boolean);
   const ps = paras(p.desc);
   const lead = ps[0] ? ps[0].split(/(?<=\.)\s/)[0] : '';
-  const notifyMsg = 'https://wa.me/919000700930?text=' + encodeURIComponent(`Hi, please tell me when ${p.name}${cname ? ' in ' + cname : ''} is back in stock.`);
+  const notifyMsg = 'https://wa.me/' + (window.__DI_WA || '919000700930') + '?text=' + encodeURIComponent(`Hi, please tell me when ${p.name}${cname ? ' in ' + cname : ''} is back in stock.`);
 
   const Title = page ? 'h1' : 'h2';
   const content = (

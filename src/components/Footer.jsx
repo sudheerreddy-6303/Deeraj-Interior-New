@@ -1,4 +1,6 @@
 import { Link } from 'react-router-dom';
+import { useSite } from '../lib/site.jsx';
+import FloatingActions from './FloatingActions.jsx';
 
 // Site footer: brand bar, quick links, services, locations, why choose us, social + video card.
 
@@ -12,9 +14,9 @@ export const SOCIAL = {
 
 const QUICK = [['/', 'Home'], ['/about', 'About Us'], ['/services', 'Services'], ['/projects', 'Projects'], ['/services#services-process', 'Process'], ['/contact', 'Contact']];
 
-const LOCATIONS = [
-  { name: 'Suchitra Experience Center', address: 'Plot 119, Suchitra Circle, Pet Basheerabad, Hyderabad – 500067', phone: '+91 90007 00930', map: 'https://maps.google.com/?q=Suchitra+Circle+Hyderabad' },
-  { name: 'Nanakramguda Experience Center', address: 'Pavani Encore, adj. to Nanakramguda Tollgate, Telangana – 500075', phone: '+91 90143 00930', map: 'https://maps.google.com/?q=Pavani+Encore+Nanakramguda' },
+const LOCATIONS_BUILTIN = [
+  { name: 'Suchitra-Kompally Experience Center', address: 'Plot 119, Suchitra Circle, Pet Basheerabad, Hyderabad – 500067', phone: '+91 90007 00930', map: 'https://maps.google.com/?q=Suchitra+Circle+Hyderabad' },
+  { name: 'Nanakramguda-Hitech City Experience Center', address: 'Pavani Encore, adj. to Nanakramguda Tollgate, Telangana – 500075', phone: '+91 90143 00930', map: 'https://maps.google.com/?q=Pavani+Encore+Nanakramguda' },
   { name: 'Medchal Modular Factory', address: 'Pudur, Medchal, 5 min from ORR Exit No. 06, Hyderabad – 500033', phone: '+91 90007 00910', map: 'https://maps.google.com/?q=Pudur+Medchal' }
 ];
 
@@ -37,9 +39,9 @@ const Ic = ({ n, s = 30, w = 1.5 }) => (
 );
 
 const SERVICES = [
-  ['kitchen', 'Modular Kitchens', '/gallery#gallery-kitchens'],
-  ['wardrobe', 'Wardrobes', '/gallery#gallery-wardrobes'],
-  ['tv', 'TV Units', '/gallery#gallery-tvunits'],
+  ['kitchen', 'Modular Kitchens', '/3d-design#gallery-kitchens'],
+  ['wardrobe', 'Wardrobes', '/3d-design#gallery-wardrobes'],
+  ['tv', 'TV Units', '/3d-design#gallery-tvunits'],
   ['sofa', 'Living & Dining', '/gallery#gallery-photos'],
   ['office', 'Office Interiors', '/services#services-office'],
   ['layers', 'Commercial Interiors', '/services#services-office']
@@ -54,12 +56,15 @@ const SOC = {
 };
 
 export default function Footer() {
-  const socials = Object.entries(SOCIAL).filter(([, url]) => url);
+  // photos, locations, WhatsApp and social links come from the database (Admin → Website)
+  const { img, t, wa, locations, hasLocations } = useSite();
+  const LOCATIONS = hasLocations ? locations : LOCATIONS_BUILTIN;
+  const socials = Object.entries(SOCIAL).map(([k, url]) => [k, t(`social.${k}`) || url]).filter(([, url]) => url);
   return (
     <>
       <footer className="ft">
         <div className="ft-bg" aria-hidden="true">
-          <img src="/img/living-2.jpg" alt="" loading="lazy" />
+          <img src={img('footer.bg', '/img/living-2.jpg')} alt="" loading="lazy" />
           <svg className="ft-waves" viewBox="0 0 1440 220" preserveAspectRatio="none">
             {Array.from({ length: 14 }).map((_, i) => (
               <path key={i} d={`M0 ${190 - i * 3} C 360 ${60 + i * 6}, 720 ${230 - i * 4}, 1080 ${110 + i * 5} S 1440 ${40 + i * 4}, 1440 ${40 + i * 4}`} />
@@ -69,11 +74,11 @@ export default function Footer() {
 
         <div className="wrap">
           <div className="ft-top">
-            <Link to="/" className="ft-logo" aria-label="Deeraj Interiors home"><img src="/logo-light.png" alt="Deeraj Interiors" width="523" height="129" loading="lazy" /></Link>
+            <Link to="/" className="ft-logo" aria-label="Deeraj Interiors home"><img src={img('brand.logoLight', '/logo-light.png')} alt="Deeraj Interiors" width="523" height="129" loading="lazy" /></Link>
             <p className="ft-about">Interior design and factory-made modular furniture for homes, offices and institutions across Hyderabad.</p>
             <div className="ft-cta">
               <Link className="btn ft-btn-light" to="/contact"><Ic n="cal" s={22} w={1.8} /> Book a Free Consultation <span aria-hidden="true">→</span></Link>
-              <a className="btn ft-btn-wa" href="https://wa.me/919000700930" target="_blank" rel="noreferrer">
+              <a className="btn ft-btn-wa" href={wa()} target="_blank" rel="noreferrer">
                 <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22z" /><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 .8a3.5 3.5 0 0 1-1.8-1.8l.8-1-1-2z" /></svg>
                 Chat on WhatsApp
               </a>
@@ -127,8 +132,8 @@ export default function Footer() {
                   ))}
                 </div>
               )}
-              <Link to="/gallery#gallery-kitchens" className="ft-video" aria-label="Explore our kitchen designs in 3D">
-                <img src="/img/kitchen-2.jpg" alt="" loading="lazy" />
+              <Link to="/3d-design#gallery-kitchens" className="ft-video" aria-label="Explore our kitchen designs in 3D">
+                <img src={img('footer.video', '/img/kitchen-2.jpg')} alt="" loading="lazy" />
                 <span className="ft-play" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" /></svg></span>
                 <span className="ft-video-cap">Explore our kitchens in 3D</span>
               </Link>
@@ -141,10 +146,8 @@ export default function Footer() {
           </div>
         </div>
       </footer>
-      <a className="wa-float" href="https://wa.me/919000700930" aria-label="Chat on WhatsApp">
-        <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22z" /></svg>
-        <span className="lbl">Chat with us</span>
-      </a>
+      {/* floating buttons (WhatsApp, Instagram, YouTube, Free consultation); the old "Chat with us" button is replaced */}
+      <FloatingActions />
     </>
   );
 }

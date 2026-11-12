@@ -1,10 +1,12 @@
 import { Link } from 'react-router-dom';
+import { useSite } from '../lib/site.jsx';
 import usePage from '../lib/usePage.js';
 
 // Partner page. Content and layout come from the Deeraj Interiors design; 3D stages and
 // animations are attached by usePage() after the page renders.
 export default function Partner() {
   const ref = usePage('partner');
+  const { wa } = useSite(); // WhatsApp number from Admin → Website → Text & contact
   return (
     <div ref={ref} className="page" id="p-partner" data-page="partner">
       <section>
@@ -82,7 +84,7 @@ export default function Partner() {
                 <span className="hl">strong potential</span>
               </h2>
             </div>
-            <a className="btn btn-light" href="https://wa.me/919000700930">Get the investment summary</a>
+            <a className="btn btn-light" href={wa()}>Get the investment summary</a>
           </div>
           <div className="stats">
             <div className="stat">
@@ -156,7 +158,7 @@ export default function Partner() {
             </div>
             <div className="actions">
               <Link className="btn btn-primary" to="/contact">Apply now</Link>
-              <a className="btn btn-wa" href="https://wa.me/919000700930">WhatsApp our team</a>
+              <a className="btn btn-wa" href={wa()}>WhatsApp our team</a>
             </div>
           </div>
         </div>

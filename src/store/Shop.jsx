@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { api } from '../lib/api.js';
+import { useSite } from '../lib/site.jsx';
 import { useToast } from '../components/Toasts.jsx';
 import { money, off, colorsOf, findColor, vStock, maxStock, imgs, keyOf, parseKey, ProductMedia, Stepper } from './storeUtils.jsx';
 import ProductModal from './ProductModal.jsx';
@@ -32,6 +33,7 @@ export default function Shop({ productId = null }) {
   const [cat, setCat] = useState('all');
   const location = useLocation();
   const navigate = useNavigate();
+  const { wa } = useSite();
   const openProduct = (id) => navigate(`/store/product/${id}`);
   // the category bar at the top of the page links to /store?cat=<code>
   useEffect(() => { setCat(new URLSearchParams(location.search).get('cat') || 'all'); }, [location.search]);
@@ -147,7 +149,7 @@ export default function Shop({ productId = null }) {
         {status === 'loading' && <div className="shop-status" role="status"><span className="spinner-border spinner-border-sm me-2" aria-hidden="true" />Loading the store…</div>}
         {status === 'error' && (
           <div className="shop-status" role="alert">
-            We could not load the store right now. <button type="button" className="linkbtn" onClick={refresh}>Try again</button> or <a href="https://wa.me/919000700930">ask us on WhatsApp</a>.
+            We could not load the store right now. <button type="button" className="linkbtn" onClick={refresh}>Try again</button> or <a href={wa()}>ask us on WhatsApp</a>.
           </div>
         )}
         {productId && status === 'ready' && !page && (
@@ -168,7 +170,7 @@ export default function Shop({ productId = null }) {
             />
           </>
         )}
-        {!productId && status === 'ready' && !visible.length && <div className="shop-status">New products are on their way. Meanwhile, <a href="https://wa.me/919000700930">ask us on WhatsApp</a>.</div>}
+        {!productId && status === 'ready' && !visible.length && <div className="shop-status">New products are on their way. Meanwhile, <a href={wa()}>ask us on WhatsApp</a>.</div>}
         {!productId && status === 'ready' && visible.length > 0 && !list.length && <div className="shop-status">No products match your search.</div>}
 
         {!productId && <div className="shop-grid">

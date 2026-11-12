@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useSite } from '../lib/site.jsx';
 import { Modal } from 'react-bootstrap';
 import { api } from '../lib/api.js';
 import { useToast } from '../components/Toasts.jsx';
@@ -15,6 +16,7 @@ function Timeline({ o }) {
 
 // "My orders": customers look up their orders with the mobile number they ordered with.
 export default function MyOrders({ show, onHide }) {
+  const { wa } = useSite();
   const notify = useToast();
   const [phone, setPhone] = useState(() => load('di-phone', ''));
   const [orders, setOrders] = useState(null);
@@ -53,7 +55,7 @@ export default function MyOrders({ show, onHide }) {
           <button className="btn btn-primary" type="submit" disabled={busy}>{busy ? <span className="spinner-border spinner-border-sm" aria-hidden="true" /> : 'Find orders'}</button>
         </form>
         {orders && !orders.length && (
-          <div className="empty"><b>No orders found</b><span>Orders placed with this number in the last 6 months appear here. You can also ask on <a href="https://wa.me/919000700930">WhatsApp</a>.</span></div>
+          <div className="empty"><b>No orders found</b><span>Orders placed with this number in the last 6 months appear here. You can also ask on <a href={wa()}>WhatsApp</a>.</span></div>
         )}
         {orders && orders.length > 0 && (
           <div className="olist">

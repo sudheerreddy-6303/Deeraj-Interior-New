@@ -9,7 +9,8 @@ const TITLES = {
   services: 'Services | Deeraj Interiors',
   factory: 'Modular Factory | Deeraj Interiors',
   projects: 'Our Projects | Deeraj Interiors',
-  gallery: '3D Designs & Gallery | Deeraj Interiors',
+  gallery: 'Gallery | Deeraj Interiors',
+  design3d: '3D Design Studio | Deeraj Interiors',
   partner: 'Partner With Us | Deeraj Interiors',
   store: 'Online Store | Deeraj Interiors',
   contact: 'Contact Us | Deeraj Interiors'
@@ -32,7 +33,7 @@ export default function usePage(name) {
   }, [name]);
 
   // gallery sub-links pick the matching 3D design category
-  useEffect(() => { if (name === 'gallery') showDesignFor(hash); }, [name, hash]);
+  useEffect(() => { if (name === 'gallery' || name === 'design3d') showDesignFor(hash); }, [name, hash]);
 
   return ref;
 }

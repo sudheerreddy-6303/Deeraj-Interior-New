@@ -12,6 +12,8 @@ import Settings from './Settings.jsx';
 import Payments from './Payments.jsx';
 import Refunds from './Refunds.jsx';
 import PaymentSettings from './PaymentSettings.jsx';
+import Reviews from './Reviews.jsx';
+import { HeroSlidesAdmin, PageImagesAdmin, SiteTextAdmin } from './SiteAdmin.jsx';
 
 // Store admin panel at /admin. Everything in the online store is operated from here.
 const LINKS = [['', 'Dashboard'], ['products', 'Products'], ['orders', 'Orders'], ['enquiries', 'Enquiries'], ['settings', 'Settings']];
@@ -29,6 +31,14 @@ Object.assign(ICONS, {
   refunds: <><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5M12 7v5l3 2" /></>,
   'payment-settings': <><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z" /><path d="m9 12 2 2 4-4" /></>
 });
+// Website group in the sidebar (content shown on the public website)
+const WEB_LINKS = [['hero-slides', 'Hero slides'], ['page-images', 'Page images'], ['site-text', 'Text & contact'], ['reviews', 'Client reviews']];
+Object.assign(ICONS, {
+  'hero-slides': <><rect x="2" y="4" width="20" height="14" rx="2" /><path d="m10 8.5 4.5 2.5-4.5 2.5z" /><path d="M8 21h8" /></>,
+  'page-images': <><rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="8.5" cy="8.5" r="1.5" /><path d="m21 15-5-5L5 21" /></>,
+  'site-text': <><path d="M4 7V5h16v2M9 19h6M12 5v14" /></>
+});
+ICONS.reviews = <><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" /><path d="m12 6.5 1.1 2.3 2.4.3-1.8 1.7.5 2.4-2.2-1.2-2.2 1.2.5-2.4-1.8-1.7 2.4-.3z" /></>;
 const Ico = ({ d, s = 20 }) => <svg aria-hidden="true" width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">{d}</svg>;
 
 export default function AdminApp() {
@@ -76,6 +86,12 @@ export default function AdminApp() {
             <Ico d={ICONS[to]} /><span className="ad-label">{label}</span>
           </NavLink>
         ))}
+        <span className="ad-group">Website</span>
+        {WEB_LINKS.map(([to, label]) => (
+          <NavLink key={to} to={'/admin/' + to} title={label} className={({ isActive }) => 'ad-link' + (isActive ? ' active' : '')} onClick={() => setMenu(false)}>
+            <Ico d={ICONS[to]} /><span className="ad-label">{label}</span>
+          </NavLink>
+        ))}
       </nav>
       <div className="ad-side-foot">
         <Link className="ad-link" to="/store" target="_blank" title="View store"><Ico d={<><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /><path d="M15 3h6v6M10 14 21 3" /></>} /><span className="ad-label">View store</span></Link>
@@ -115,6 +131,10 @@ export default function AdminApp() {
           <Route path="payments" element={<Payments onAuthError={onAuthError} />} />
           <Route path="refunds" element={<Refunds onAuthError={onAuthError} />} />
           <Route path="payment-settings" element={<PaymentSettings onAuthError={onAuthError} />} />
+          <Route path="reviews" element={<Reviews onAuthError={onAuthError} />} />
+          <Route path="hero-slides" element={<HeroSlidesAdmin onAuthError={onAuthError} />} />
+          <Route path="page-images" element={<PageImagesAdmin onAuthError={onAuthError} />} />
+          <Route path="site-text" element={<SiteTextAdmin onAuthError={onAuthError} />} />
           <Route path="*" element={<Navigate to="/admin" replace />} />
         </Routes>
         </Container>

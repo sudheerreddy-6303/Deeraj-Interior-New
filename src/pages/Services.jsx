@@ -1,10 +1,12 @@
 import { Link } from 'react-router-dom';
+import { useSite } from '../lib/site.jsx';
 import usePage from '../lib/usePage.js';
 
 // Services page. Content and layout come from the Deeraj Interiors design; 3D stages and
 // animations are attached by usePage() after the page renders.
 export default function Services() {
   const ref = usePage('services');
+  const { img } = useSite(); // photos from the database (Admin → Website → Page images)
   return (
     <div ref={ref} className="page" id="p-services" data-page="services">
       <section>
@@ -556,7 +558,7 @@ export default function Services() {
           <div className="sv-stand row g-4 g-lg-5 align-items-center split-row">
             <div className="col-lg-6 split-col">
               <div className="ph" style={{ aspectRatio: "4/3.3" }}>
-                <img src="img/living-1.jpg" alt="Completed living room by Deeraj Interiors" loading="lazy" />
+                <img src={img('services.1', '/img/living-1.jpg')} alt="Completed living room by Deeraj Interiors" loading="lazy" />
               </div>
             </div>
             <div className="col-lg-6 split-col">

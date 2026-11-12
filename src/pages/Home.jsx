@@ -1,13 +1,22 @@
 import { Link } from 'react-router-dom';
+import { useSite } from '../lib/site.jsx';
 import usePage from '../lib/usePage.js';
 import { HeroForm } from '../components/Forms.jsx';
 import HeroShowcase from '../components/HeroShowcase.jsx';
+import { HomeStore } from '../components/HomeSections.jsx'; // HomeExplore, HomeFranchise are hidden on request
 import Testimonials from '../components/Testimonials.jsx';
 
 // Home page. Content and layout come from the Deeraj Interiors design; 3D stages and
 // animations are attached by usePage() after the page renders.
+// "Suchitra-Kompally Experience Center" → ["Suchitra-Kompally", "Experience Center"]
+const splitLoc = (name) => {
+  const m = /^(.*?)\s+((?:Modular\s+)?Factory|Experience\s+Cent(?:er|re)|Showroom|Office)$/i.exec(String(name || '').trim());
+  return m ? [m[1], m[2]] : [name, ''];
+};
+
 export default function Home() {
   const ref = usePage('home');
+  const { img, locations, hasLocations } = useSite(); // photos from the database (Admin → Website → Page images)
   return (
     <div ref={ref} className="page" id="p-home" data-page="home">
       <HeroShowcase />
@@ -78,23 +87,25 @@ export default function Home() {
           </div>
         </div>
       </section>
+      {/* hidden on request: <HomeExplore /> */}
+      <HomeStore />
       <section className="section band">
         <div className="wrap">
           <div className="sec-head">
             <div>
-              <p className="eyebrow">What we design</p>
+              {/* hidden on request: <p className="eyebrow">What we design</p> */}
               <h2 className="h2">
-                {"Every room, "}
-                <span className="hl">made to measure</span>
+                {"Explore every design "}
+                <span className="hl">in 3D</span>
               </h2>
             </div>
-            <Link className="btn btn-outline" to="/services">All services</Link>
+            {/* hidden on request: <Link className="btn btn-outline" to="/services">All services</Link> */}
           </div>
           <div className="row g-4 row-cols-1 row-cols-sm-2 row-cols-lg-4">
             <div className="col">
-              <Link className="pcard" to="/gallery#gallery-kitchens">
+              <Link className="pcard" to="/3d-design#gallery-kitchens">
                 <div className="ph">
-                  <img src="img/kitchen-2.jpg" alt="Modular kitchen with breakfast counter" loading="lazy" />
+                  <img src={img('home.1', '/img/kitchen-2.jpg')} alt="Modular kitchen with breakfast counter" loading="lazy" />
                 </div>
                 <div className="body">
                   <h3>Modular kitchens</h3>
@@ -104,9 +115,9 @@ export default function Home() {
               </Link>
             </div>
             <div className="col">
-              <Link className="pcard" to="/gallery#gallery-wardrobes">
+              <Link className="pcard" to="/3d-design#gallery-wardrobes">
                 <div className="ph">
-                  <img src="img/wardrobe-1.jpg" alt="Floor-to-ceiling wardrobe" loading="lazy" />
+                  <img src={img('home.2', '/img/wardrobe-1.jpg')} alt="Floor-to-ceiling wardrobe" loading="lazy" />
                 </div>
                 <div className="body">
                   <h3>Wardrobes</h3>
@@ -116,9 +127,9 @@ export default function Home() {
               </Link>
             </div>
             <div className="col">
-              <Link className="pcard" to="/gallery#gallery-bedrooms">
+              <Link className="pcard" to="/3d-design#gallery-bedrooms">
                 <div className="ph">
-                  <img src="img/bedroom-3.jpg" alt="Bedroom with upholstered headboard" loading="lazy" />
+                  <img src={img('home.3', '/img/bedroom-3.jpg')} alt="Bedroom with upholstered headboard" loading="lazy" />
                 </div>
                 <div className="body">
                   <h3>Bedrooms</h3>
@@ -128,9 +139,9 @@ export default function Home() {
               </Link>
             </div>
             <div className="col">
-              <Link className="pcard" to="/gallery#gallery-tvunits">
+              <Link className="pcard" to="/3d-design#gallery-tvunits">
                 <div className="ph">
-                  <img src="img/living-2.jpg" alt="Marble-finish TV wall" loading="lazy" />
+                  <img src={img('home.4', '/img/living-2.jpg')} alt="Marble-finish TV wall" loading="lazy" />
                 </div>
                 <div className="body">
                   <h3>{"Living & TV units"}</h3>
@@ -171,25 +182,25 @@ export default function Home() {
                 </p>
                 <ul className="h-cats">
                   <li>
-                    <Link to="/gallery#gallery-kitchens">
+                    <Link to="/3d-design#gallery-kitchens">
                       <b>Kitchens</b>
                       <span>5 layouts</span>
                     </Link>
                   </li>
                   <li>
-                    <Link to="/gallery#gallery-bedrooms">
+                    <Link to="/3d-design#gallery-bedrooms">
                       <b>Bedrooms</b>
                       <span>3 designs</span>
                     </Link>
                   </li>
                   <li>
-                    <Link to="/gallery#gallery-wardrobes">
+                    <Link to="/3d-design#gallery-wardrobes">
                       <b>Wardrobes</b>
                       <span>3 styles</span>
                     </Link>
                   </li>
                   <li>
-                    <Link to="/gallery#gallery-tvunits">
+                    <Link to="/3d-design#gallery-tvunits">
                       <b>TV units</b>
                       <span>5 types</span>
                     </Link>
@@ -224,23 +235,23 @@ export default function Home() {
           </div>
           <div className="h-mosaic">
             <div className="ph big">
-              <img src="img/bedroom-1.jpg" alt="Master bedroom with glass wardrobe" loading="lazy" />
+              <img src={img('home.5', '/img/bedroom-1.jpg')} alt="Master bedroom with glass wardrobe" loading="lazy" />
               <span className="cap">Master bedroom</span>
             </div>
             <div className="ph">
-              <img src="img/kitchen-1.jpg" alt="White L-shaped kitchen" loading="lazy" />
+              <img src={img('home.6', '/img/kitchen-1.jpg')} alt="White L-shaped kitchen" loading="lazy" />
               <span className="cap">L-shaped kitchen</span>
             </div>
             <div className="ph">
-              <img src="img/living-1.jpg" alt="TV unit with display cabinet" loading="lazy" />
+              <img src={img('home.7', '/img/living-1.jpg')} alt="TV unit with display cabinet" loading="lazy" />
               <span className="cap">{"TV & display unit"}</span>
             </div>
             <div className="ph">
-              <img src="img/wardrobe-2.jpg" alt="Sliding wardrobe with study" loading="lazy" />
+              <img src={img('home.8', '/img/wardrobe-2.jpg')} alt="Sliding wardrobe with study" loading="lazy" />
               <span className="cap">{"Wardrobe & study"}</span>
             </div>
             <div className="ph">
-              <img src="img/bedroom-4.jpg" alt="Bedroom with window seat" loading="lazy" />
+              <img src={img('home.9', '/img/bedroom-4.jpg')} alt="Bedroom with window seat" loading="lazy" />
               <span className="cap">Kids bedroom</span>
             </div>
           </div>
@@ -298,6 +309,7 @@ export default function Home() {
           <Testimonials />
         </div>
       </section>
+      {/* hidden on request: <HomeFranchise /> */}
       <section className="section" style={{ paddingTop: "0" }}>
         <div className="wrap">
           <div className="h-visit">
@@ -307,21 +319,20 @@ export default function Home() {
               <Link className="btn btn-primary" to="/contact">Book a visit</Link>
             </div>
             <div className="h-locs">
-              <div>
-                <b>Suchitra Experience Center</b>
-                <span>Plot 119, Suchitra Circle, Pet Basheerabad</span>
-                <span className="phone">+91 90007 00930</span>
-              </div>
-              <div>
-                <b>Nanakramguda Experience Center</b>
-                <span>Pavani Encore, adj. to Nanakramguda Tollgate</span>
-                <span className="phone">+91 90143 00930</span>
-              </div>
-              <div>
-                <b>Medchal Modular Factory</b>
-                <span>Pudur, 5 min from ORR Exit No. 06</span>
-                <span className="phone">+91 90007 00910</span>
-              </div>
+              {/* from Admin → Website → Text & contact (locations) when set there */}
+              {(hasLocations ? locations : [
+                { name: 'Suchitra-Kompally Experience Center', address: 'Plot 119, Suchitra Circle, Pet Basheerabad', phone: '+91 90007 00930' },
+                { name: 'Nanakramguda-Hitech City Experience Center', address: 'Pavani Encore, adj. to Nanakramguda Tollgate', phone: '+91 90143 00930' },
+                { name: 'Medchal Modular Factory', address: 'Pudur, 5 min from ORR Exit No. 06', phone: '+91 90007 00910' }
+              ]).map((l) => (
+                <div key={l.name}>
+                  {/* area name on top, "Experience Center" / "Modular Factory" under it */}
+                  <b>{splitLoc(l.name)[0]}</b>
+                  <em className="h-loc-type">{splitLoc(l.name)[1]}</em>
+                  <span>{l.address}</span>
+                  <span className="phone">{l.phone}</span>
+                </div>
+              ))}
             </div>
           </div>
         </div>

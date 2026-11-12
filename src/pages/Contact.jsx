@@ -1,10 +1,12 @@
 import usePage from '../lib/usePage.js';
+import { useSite } from '../lib/site.jsx';
 import { ContactForm } from '../components/Forms.jsx';
 
 // Contact page. Content and layout come from the Deeraj Interiors design; 3D stages and
 // animations are attached by usePage() after the page renders.
 export default function Contact() {
   const ref = usePage('contact');
+  const { t, locations, hasLocations } = useSite(); // contact details from Admin → Website → Text & contact
   return (
     <div ref={ref} className="page" id="p-contact" data-page="contact">
       <section className="section" style={{ paddingTop: "56px" }}>
@@ -25,14 +27,14 @@ export default function Contact() {
                     <span className="ic">☎︎</span>
                     <div>
                       <b>Call or WhatsApp</b>
-                      <div className="phone">+91 90007 00930</div>
+                      <div className="phone">{t('phone')}</div>
                     </div>
                   </div>
                   <div className="card" style={{ flexDirection: "row", alignItems: "center", padding: "18px 20px" }}>
                     <span className="ic">@</span>
                     <div>
                       <b>Email</b>
-                      <div className="phone">deerajinteriors@gmail.com</div>
+                      <div className="phone">{t('email')}</div>
                     </div>
                   </div>
                 </div>
@@ -70,9 +72,19 @@ export default function Contact() {
             </div>
           </div>
           <div className="row g-4 row-cols-1 row-cols-md-2 row-cols-lg-3">
+            {hasLocations ? locations.map((l) => (
+              <div className="col" key={l.name}>
+                <div className="loc">
+                  <h3>{l.name}</h3>
+                  <p>{l.address}</p>
+                  {l.phone && <span className="phone">{l.phone}</span>}
+                  {l.map && <a className="btn btn-outline" href={l.map}>Get directions</a>}
+                </div>
+              </div>
+            )) : (<>
             <div className="col">
               <div className="loc">
-                <h3>Suchitra Experience Center</h3>
+                <h3>Suchitra-Kompally Experience Center</h3>
                 <p>Plot 119, above Reliance Trends Footwear, Suchitra Circle, Pet Basheerabad, Hyderabad, TS 500067</p>
                 <span className="phone">+91 90007 00930</span>
                 <a className="btn btn-outline" href="https://maps.google.com/?q=Suchitra+Circle+Hyderabad">Get directions</a>
@@ -80,7 +92,7 @@ export default function Contact() {
             </div>
             <div className="col">
               <div className="loc">
-                <h3>Nanakramguda Experience Center</h3>
+                <h3>Nanakramguda-Hitech City Experience Center</h3>
                 <p>1st Floor, Pavani Encore, 342/P Narsingi – Nanakramguda Service Road, adj. to Nanakramguda Tollgate, Telangana 500075</p>
                 <span className="phone">+91 90143 00930</span>
                 <a className="btn btn-outline" href="https://maps.google.com/?q=Pavani+Encore+Nanakramguda">Get directions</a>
@@ -94,6 +106,7 @@ export default function Contact() {
                 <a className="btn btn-outline" href="https://maps.google.com/?q=Pudur+Medchal">Get directions</a>
               </div>
             </div>
+            </>)}
           </div>
         </div>
       </section>

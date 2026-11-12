@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useSite } from '../lib/site.jsx';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { Offcanvas } from 'react-bootstrap';
 
@@ -20,15 +21,23 @@ export const NAV = [
   },
   { page: 'projects', to: '/projects', label: 'Our Projects', menu: [['/projects', 'Our projects'], ['/gallery#gallery-clients', 'Our customers']] },
   {
-    page: 'gallery', to: '/gallery', label: 'Gallery', menu: [
-      ['/gallery#gallery-kitchens', 'Kitchen designs', true], ['/gallery#gallery-bedrooms', 'Bedroom designs', true],
-      ['/gallery#gallery-wardrobes', 'Wardrobe designs', true], ['/gallery#gallery-tvunits', 'TV unit designs', true], ['/gallery#gallery-photos', 'Project photos']
+    page: 'gallery', to: '/gallery', label: 'Gallery', menu: [['/gallery#gallery-photos', 'Project photos'], ['/gallery#gallery-clients', 'Our customers']]
+  },
+  {
+    page: '3d', to: '/3d-design', label: '3D Design', menu: [
+      ['/3d-design#gallery-kitchens', 'Kitchen designs', true], ['/3d-design#gallery-bedrooms', 'Bedroom designs', true],
+      ['/3d-design#gallery-wardrobes', 'Wardrobe designs', true], ['/3d-design#gallery-tvunits', 'TV unit designs', true]
     ]
   },
-  { page: 'partner', to: '/partner', label: 'Partner Us', menu: [['/partner#partner-franchise', 'Franchise'], ['/partner#partner-associate', 'Business associate']] },
+  { page: 'partner', to: '/franchise', label: 'Franchise', menu: [['/partner#partner-franchise', 'Franchise'], ['/partner#partner-associate', 'Business associate']] },
   { page: 'store', to: '/store', label: 'Online Store' },
   { page: 'contact', to: '/contact', label: 'Contact Us' }
 ];
+
+// Menu items that open no dropdown (desktop) and show no sub-links (mobile). Their MEGA entry is kept, unused.
+const NO_DROPDOWN = new Set(['partner']);
+const megaOf = (n) => (NO_DROPDOWN.has(n.page) ? null : MEGA[n.page]);
+const NAV_SHOWN = () => NAV.map((n) => (NO_DROPDOWN.has(n.page) ? { ...n, menu: null } : n));
 
 // Desktop mega menus: a photo on the left and grouped links with icons.
 const I = {
@@ -46,8 +55,8 @@ export const MEGA = {
   services: {
     img: '/img/kitchen-1.jpg', caption: 'Homes, offices and everything in between', cta: ['/services', 'All services'],
     groups: [
-      { icon: 'home', title: 'Home Interiors', links: [['/gallery#gallery-tvunits', 'Living & TV Units'], ['/gallery#gallery-bedrooms', 'Bedroom'], ['/services#services-turnkey', 'Turnkey Projects'], ['/services#services-renovation', 'Renovation']] },
-      { icon: 'modular', title: 'Modular Solutions', links: [['/gallery#gallery-kitchens', 'Modular Kitchen'], ['/gallery#gallery-wardrobes', 'Wardrobes'], ['/gallery#gallery-tvunits', 'TV Units'], ['/factory#factory-studio', '3D Kitchen Studio', true]] },
+      { icon: 'home', title: 'Home Interiors', links: [['/3d-design#gallery-tvunits', 'Living & TV Units'], ['/3d-design#gallery-bedrooms', 'Bedroom'], ['/services#services-turnkey', 'Turnkey Projects'], ['/services#services-renovation', 'Renovation']] },
+      { icon: 'modular', title: 'Modular Solutions', links: [['/3d-design#gallery-kitchens', 'Modular Kitchen'], ['/3d-design#gallery-wardrobes', 'Wardrobes'], ['/3d-design#gallery-tvunits', 'TV Units'], ['/factory#factory-studio', '3D Kitchen Studio', true]] },
       { icon: 'building', title: 'Commercial Interiors', links: [['/services#services-office', 'Office Interiors'], ['/services#services-office', 'Retail & Showrooms'], ['/services#services-process', 'Our Process'], ['/factory#factory-b2b', 'B2B Partnership']] }
     ]
   },
@@ -65,10 +74,15 @@ export const MEGA = {
     ]
   },
   gallery: {
-    img: '/img/bedroom-3.jpg', caption: 'Explore every design in 3D', cta: ['/gallery', 'Open the gallery'],
+    img: '/img/bedroom-3.jpg', caption: 'Real Deeraj homes', cta: ['/gallery', 'Open the gallery'],
     groups: [
-      { icon: 'cube', title: '3D Designs', links: [['/gallery#gallery-kitchens', 'Kitchen Designs', true], ['/gallery#gallery-bedrooms', 'Bedroom Designs', true], ['/gallery#gallery-wardrobes', 'Wardrobe Designs', true], ['/gallery#gallery-tvunits', 'TV Unit Designs', true]] },
       { icon: 'image', title: 'Photos', links: [['/gallery#gallery-photos', 'Project Photos'], ['/gallery#gallery-clients', 'Our Customers']] }
+    ]
+  },
+  '3d': {
+    img: '/img/kitchen-2.jpg', caption: 'Explore every design in 3D', cta: ['/3d-design', 'Open the 3D studio'],
+    groups: [
+      { icon: 'cube', title: '3D Designs', links: [['/3d-design#gallery-kitchens', 'Kitchen Designs', true], ['/3d-design#gallery-bedrooms', 'Bedroom Designs', true], ['/3d-design#gallery-wardrobes', 'Wardrobe Designs', true], ['/3d-design#gallery-tvunits', 'TV Unit Designs', true]] }
     ]
   },
   partner: {
@@ -82,10 +96,12 @@ const Ico = ({ name }) => (
   <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">{I[name]}</svg>
 );
 function MegaMenu({ m }) {
+  const { img } = useSite();
+  const slot = Object.keys(MEGA).find((k) => MEGA[k] === m);
   return (
     <div className={`mega mega-${m.groups.length}`} role="menu">
       <Link to={m.cta[0]} className="mega-img" role="menuitem">
-        <img src={m.img} alt="" loading="lazy" />
+        <img src={img(`menu.${slot}`, m.img)} alt="" loading="lazy" />
         <span className="mega-img-cap">{m.caption}<b>{m.cta[1]} →</b></span>
       </Link>
       <div className="mega-cols">
@@ -110,26 +126,38 @@ const Chevron = () => (
 const Badge3D = () => <span className="badge3d">3D</span>;
 
 export default function Header() {
+  const { img, wa } = useSite();
   const [open, setOpen] = useState(false);
   const location = useLocation();
+  const { hash } = location;
+  const hashOwner = NAV.some((x) => x.hash && x.hash === hash && x.to.split('#')[0] === location.pathname); // e.g. 3D Design on /gallery#gallery-viewer
   // hush: hide an open mega menu right after a link in it is clicked (until the mouse leaves the bar)
   const [hush, setHush] = useState(false);
   const first = useRef(true);
   useEffect(() => { setOpen(false); if (first.current) { first.current = false; return; } setHush(true); const a = document.activeElement; if (a && a.closest && a.closest('.links')) a.blur(); }, [location.pathname, location.hash]);
 
+  // glass menu bar: see-through at the top (over the home hero photo), solid white after scrolling
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const on = () => setScrolled(window.scrollY > 40);
+    on(); window.addEventListener('scroll', on, { passive: true });
+    return () => window.removeEventListener('scroll', on);
+  }, [location.pathname]);
+  const overHero = false; // see-through over the home hero is switched off: plain white bar everywhere (was: location.pathname === '/')
+
   return (
-    <header className={'site-nav nav-dark' + (hush ? ' mega-hush' : '')} onMouseLeave={() => setHush(false)}>
+    <header className={'site-nav nav-dark nav-glass' + (scrolled ? ' is-solid' : '') + (overHero && !scrolled ? ' over-hero' : '') + (hush ? ' mega-hush' : '')} onMouseLeave={() => setHush(false)}>
       <div className="wrap">
         <div className="nav-in">
-          <Link className="brand brand-logo" to="/" aria-label="Deeraj Interiors home"><img src="/logo-light.png" alt="Deeraj Interiors" width="523" height="129" /></Link>
+          <Link className="brand brand-logo" to="/" aria-label="Deeraj Interiors home"><img className="logo-on-dark" src={img('brand.logoLight', '/logo-light.png')} alt="Deeraj Interiors" width="523" height="129" /><img className="logo-on-light" src={img('brand.logo', '/logo.png')} alt="" aria-hidden="true" width="523" height="129" /></Link>
           <nav className="links" aria-label="Main">
-            {NAV.map((n) => (
-              <div className={'dd' + (MEGA[n.page] ? ' has-mega' : '')} key={n.page}>
-                <NavLink end={n.page === 'home'} className={({ isActive }) => 'nl' + (isActive ? ' active' : '')} to={n.to}>
+            {NAV_SHOWN().map((n) => (
+              <div className={'dd' + (megaOf(n) ? ' has-mega' : '')} key={n.page}>
+                <NavLink end={n.page === 'home'} className={({ isActive }) => 'nl' + (isActive && (n.hash ? hash === n.hash : !hashOwner) ? ' active' : '')} to={n.to}>
                   {n.label} {n.menu && <Chevron />}
                 </NavLink>
-                {MEGA[n.page] && <MegaMenu m={MEGA[n.page]} />}
-                {n.menu && !MEGA[n.page] && (
+                {megaOf(n) && <MegaMenu m={megaOf(n)} />}
+                {n.menu && !megaOf(n) && (
                   <div className="menu">
                     {n.menu.map(([to, label, is3d]) => <Link key={to + label} to={to}>{label} {is3d && <Badge3D />}</Link>)}
                   </div>
@@ -138,7 +166,7 @@ export default function Header() {
             ))}
           </nav>
           <div className="nav-cta">
-            <Link className="btn btn-primary" to="/contact">Book free consultation</Link>
+            <Link className="btn btn-primary" to="/contact"><span className="cta-long">Book free consultation</span><span className="cta-short">Free consultation</span></Link>
             <button className="burger" type="button" aria-label="Open menu" aria-expanded={open} onClick={() => setOpen(true)}>
               <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
             </button>
@@ -148,13 +176,13 @@ export default function Header() {
 
       <Offcanvas show={open} onHide={() => setOpen(false)} placement="end" className="mnav-oc" aria-labelledby="mnav-title">
         <Offcanvas.Header closeButton>
-          <Offcanvas.Title id="mnav-title" className="brand brand-logo"><img src="/logo.png" alt="Deeraj Interiors" width="523" height="129" /></Offcanvas.Title>
+          <Offcanvas.Title id="mnav-title" className="brand brand-logo"><img src={img('brand.logo', '/logo.png')} alt="Deeraj Interiors" width="523" height="129" /></Offcanvas.Title>
         </Offcanvas.Header>
         <Offcanvas.Body>
           <nav aria-label="Mobile">
-            {NAV.map((n) => (
+            {NAV_SHOWN().map((n) => (
               <div key={n.page}>
-                <NavLink end={n.page === 'home'} className={({ isActive }) => 'mlink' + (isActive ? ' active' : '')} to={n.to}>{n.label}</NavLink>
+                <NavLink end={n.page === 'home'} className={({ isActive }) => 'mlink' + (isActive && (n.hash ? hash === n.hash : !hashOwner) ? ' active' : '')} to={n.to}>{n.label}</NavLink>
                 {n.menu && n.menu.filter(([to]) => to.includes('#')).map(([to, label, is3d]) => (
                   <Link key={to} className="mlink sub" to={to}>{label} {is3d && <Badge3D />}</Link>
                 ))}
@@ -162,7 +190,7 @@ export default function Header() {
             ))}
           </nav>
           <Link className="btn btn-primary w-100 mt-4" to="/contact">Book free consultation</Link>
-          <a className="btn btn-wa w-100 mt-2" href="https://wa.me/919000700930">Chat on WhatsApp</a>
+          <a className="btn btn-wa w-100 mt-2" href={wa()}>Chat on WhatsApp</a>
         </Offcanvas.Body>
       </Offcanvas>
     </header>

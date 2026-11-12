@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { useSite } from '../lib/site.jsx';
 import usePage from '../lib/usePage.js';
 import { FactoryForm } from '../components/Forms.jsx';
 
@@ -6,6 +7,7 @@ import { FactoryForm } from '../components/Forms.jsx';
 // animations are attached by usePage() after the page renders.
 export default function Factory() {
   const ref = usePage('factory');
+  const { img, wa } = useSite(); // photos from the database (Admin → Website → Page images)
   return (
     <div ref={ref} className="page" id="p-factory" data-page="factory">
       <section className="mf-hero">
@@ -171,11 +173,11 @@ export default function Factory() {
           </div>
           <div className="mf-strip">
             <figure className="ph">
-              <img src="img/kitchen-1.jpg" alt="Modular kitchen by Deeraj Interiors" loading="lazy" />
+              <img src={img('factory.1', '/img/kitchen-1.jpg')} alt="Modular kitchen by Deeraj Interiors" loading="lazy" />
               <figcaption>Modular Kitchen</figcaption>
             </figure>
             <figure className="ph">
-              <img src="img/wardrobe-1.jpg" alt="Wardrobe by Deeraj Interiors" loading="lazy" />
+              <img src={img('factory.2', '/img/wardrobe-1.jpg')} alt="Wardrobe by Deeraj Interiors" loading="lazy" />
               <figcaption>Wardrobe Design</figcaption>
             </figure>
             <figure className="ph ph-empty">
@@ -183,7 +185,7 @@ export default function Factory() {
               <figcaption>Factory Floor</figcaption>
             </figure>
             <figure className="ph">
-              <img src="img/living-2.jpg" alt="Living space by Deeraj Interiors" loading="lazy" />
+              <img src={img('factory.3', '/img/living-2.jpg')} alt="Living space by Deeraj Interiors" loading="lazy" />
               <figcaption>Living Spaces</figcaption>
             </figure>
             <figure className="ph mf-finishes" aria-label="Surface finishes">
@@ -194,7 +196,7 @@ export default function Factory() {
               <figcaption>Surface Finishes</figcaption>
             </figure>
             <figure className="ph">
-              <img src="img/bedroom-1.jpg" alt="Bedroom interior by Deeraj Interiors" loading="lazy" />
+              <img src={img('factory.4', '/img/bedroom-1.jpg')} alt="Bedroom interior by Deeraj Interiors" loading="lazy" />
               <figcaption>Bedroom Interiors</figcaption>
             </figure>
           </div>
@@ -206,13 +208,13 @@ export default function Factory() {
             <div className="col-lg-6 split-col">
               <div className="mf-collage">
                 <div className="ph big">
-                  <img src="img/kitchen-2.jpg" alt="Factory-made modular kitchen" loading="lazy" />
+                  <img src={img('factory.5', '/img/kitchen-2.jpg')} alt="Factory-made modular kitchen" loading="lazy" />
                 </div>
                 <div className="ph">
-                  <img src="img/wardrobe-2.jpg" alt="Factory-finished sliding wardrobe" loading="lazy" />
+                  <img src={img('factory.6', '/img/wardrobe-2.jpg')} alt="Factory-finished sliding wardrobe" loading="lazy" />
                 </div>
                 <div className="ph">
-                  <img src="img/bedroom-3.jpg" alt="Factory-finished bedroom panels" loading="lazy" />
+                  <img src={img('factory.7', '/img/bedroom-3.jpg')} alt="Factory-finished bedroom panels" loading="lazy" />
                 </div>
               </div>
             </div>
@@ -412,35 +414,35 @@ export default function Factory() {
           </div>
           <div className="mf-show">
             <figure className="ph big">
-              <img src="img/kitchen-2.jpg" alt="Premium modular kitchen" loading="lazy" />
+              <img src={img('factory.8', '/img/kitchen-2.jpg')} alt="Premium modular kitchen" loading="lazy" />
               <figcaption>
                 <span>Modular Kitchen</span>
                 <b>Premium Kitchen Suite</b>
               </figcaption>
             </figure>
             <figure className="ph">
-              <img src="img/wardrobe-2.jpg" alt="Full-wall wardrobe" loading="lazy" />
+              <img src={img('factory.9', '/img/wardrobe-2.jpg')} alt="Full-wall wardrobe" loading="lazy" />
               <figcaption>
                 <span>Wardrobe</span>
                 <b>Full-Wall Wardrobe</b>
               </figcaption>
             </figure>
             <figure className="ph">
-              <img src="img/living-1.jpg" alt="Bespoke living room" loading="lazy" />
+              <img src={img('factory.10', '/img/living-1.jpg')} alt="Bespoke living room" loading="lazy" />
               <figcaption>
                 <span>Living Interiors</span>
                 <b>Bespoke Living Room</b>
               </figcaption>
             </figure>
             <figure className="ph">
-              <img src="img/kitchen-1.jpg" alt="Premium acrylic finish kitchen" loading="lazy" />
+              <img src={img('factory.11', '/img/kitchen-1.jpg')} alt="Premium acrylic finish kitchen" loading="lazy" />
               <figcaption>
                 <span>Surface Finishes</span>
                 <b>Premium Acrylic Finish</b>
               </figcaption>
             </figure>
             <figure className="ph">
-              <img src="img/bedroom-1.jpg" alt="Master bedroom suite" loading="lazy" />
+              <img src={img('factory.12', '/img/bedroom-1.jpg')} alt="Master bedroom suite" loading="lazy" />
               <figcaption>
                 <span>Bedroom Interiors</span>
                 <b>Master Bedroom Suite</b>
@@ -587,7 +589,7 @@ export default function Factory() {
                   <dt>Delivery</dt>
                   <dd>45 days</dd>
                 </dl>
-                <a className="btn btn-primary" id="quote" href="https://wa.me/919000700930">Get this kitchen quoted</a>
+                <a className="btn btn-primary" id="quote" href={wa()}>Get this kitchen quoted</a>
                 <p className="note">
                   Sends your chosen finishes to +91 90007 00930 on WhatsApp. Demo model; your designer’s 3D file of your home can replace it.
                 </p>
@@ -601,7 +603,7 @@ export default function Factory() {
           <div className="row g-4 g-lg-5 align-items-center split-row">
             <div className="col-lg-6 split-col">
               <div className="ph" style={{ aspectRatio: "4/3.2" }}>
-                <img src="img/living-2.jpg" alt="Interior executed by Deeraj Interiors as a B2B partner" loading="lazy" />
+                <img src={img('factory.13', '/img/living-2.jpg')} alt="Interior executed by Deeraj Interiors as a B2B partner" loading="lazy" />
               </div>
             </div>
             <div className="col-lg-6 split-col">
@@ -616,7 +618,7 @@ export default function Factory() {
                 </p>
                 <div className="actions" style={{ marginTop: "26px" }}>
                   <Link className="btn btn-primary" to="/factory#factory-form">Partner With Us</Link>
-                  <a className="btn btn-wa" href="https://wa.me/919000700930">WhatsApp Us</a>
+                  <a className="btn btn-wa" href={wa()}>WhatsApp Us</a>
                 </div>
               </div>
             </div>
@@ -661,7 +663,7 @@ export default function Factory() {
             <div className="col">
               <article className="mf-ideal">
                 <div className="ph">
-                  <img src="img/bedroom-3.jpg" alt="Project for architects" loading="lazy" />
+                  <img src={img('factory.14', '/img/bedroom-3.jpg')} alt="Project for architects" loading="lazy" />
                 </div>
                 <div className="mf-ideal-b">
                   <h4>For Architects</h4>
@@ -703,7 +705,7 @@ export default function Factory() {
             <div className="col">
               <article className="mf-ideal">
                 <div className="ph">
-                  <img src="img/wardrobe-1.jpg" alt="Project for interior designers" loading="lazy" />
+                  <img src={img('factory.15', '/img/wardrobe-1.jpg')} alt="Project for interior designers" loading="lazy" />
                 </div>
                 <div className="mf-ideal-b">
                   <h4>For Interior Designers</h4>
@@ -745,7 +747,7 @@ export default function Factory() {
             <div className="col">
               <article className="mf-ideal">
                 <div className="ph">
-                  <img src="img/kitchen-1.jpg" alt="Project for builders" loading="lazy" />
+                  <img src={img('factory.16', '/img/kitchen-1.jpg')} alt="Project for builders" loading="lazy" />
                 </div>
                 <div className="mf-ideal-b">
                   <h4>For Builders</h4>
@@ -817,13 +819,13 @@ export default function Factory() {
             <div className="col-lg-6 split-col">
               <div className="mf-collage">
                 <div className="ph big">
-                  <img src="img/bedroom-1.jpg" alt="Deeraj Interiors home interior" loading="lazy" />
+                  <img src={img('factory.17', '/img/bedroom-1.jpg')} alt="Deeraj Interiors home interior" loading="lazy" />
                 </div>
                 <div className="ph">
-                  <img src="img/kitchen-2.jpg" alt="Kitchen installation by Deeraj Modulars" loading="lazy" />
+                  <img src={img('factory.18', '/img/kitchen-2.jpg')} alt="Kitchen installation by Deeraj Modulars" loading="lazy" />
                 </div>
                 <div className="ph">
-                  <img src="img/living-1.jpg" alt="Living room by Deeraj Modulars" loading="lazy" />
+                  <img src={img('factory.19', '/img/living-1.jpg')} alt="Living room by Deeraj Modulars" loading="lazy" />
                 </div>
               </div>
             </div>
@@ -876,7 +878,7 @@ export default function Factory() {
           <div className="row g-4 row-cols-1 row-cols-md-2 row-cols-lg-3">
             <div className="col">
               <article className="mf-team">
-                <img src="img/team-shanthi.jpg" alt="Ms. Shanthi" loading="lazy" />
+                <img src={img('factory.20', '/img/team-shanthi.jpg')} alt="Ms. Shanthi" loading="lazy" />
                 <div>
                   <h3>Ms. Shanthi</h3>
                   <span className="role">{"Founder & Managing Director"}</span>
@@ -900,7 +902,7 @@ export default function Factory() {
             </div>
             <div className="col">
               <article className="mf-team">
-                <img src="img/team-seshagiri.jpg" alt="Mr. Seshagiri Raju" loading="lazy" />
+                <img src={img('factory.21', '/img/team-seshagiri.jpg')} alt="Mr. Seshagiri Raju" loading="lazy" />
                 <div>
                   <h3>Mr. Seshagiri Raju</h3>
                   <span className="role">{"Advisory Director – Strategy & Expansion"}</span>
@@ -925,7 +927,7 @@ export default function Factory() {
             <div className="actions">
               <Link className="btn btn-light" to="/partner#partner-associate">Become a Business Associate</Link>
               <Link className="btn btn-ghost" to="/factory#factory-form">Schedule Collaboration</Link>
-              <a className="btn btn-wa" href="https://wa.me/919000700930">WhatsApp</a>
+              <a className="btn btn-wa" href={wa()}>WhatsApp</a>
             </div>
             <p className="mf-cta-call">
               {"Call now · "}

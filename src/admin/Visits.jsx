@@ -6,7 +6,7 @@ import { useToast } from '../components/Toasts.jsx';
 const RANGES = [['today', 'Today'], ['yesterday', 'Yesterday'], ['7d', 'Last 7 days'], ['30d', 'Last 30 days'], ['custom', 'Custom']];
 const PAGE_NAMES = {
   '/': 'Home', '/about': 'About Us', '/services': 'Services', '/factory': 'Modular Factory', '/projects': 'Our Projects',
-  '/gallery': 'Gallery', '/partner': 'Partner Us', '/store': 'Online Store', '/contact': 'Contact Us'
+  '/gallery': 'Gallery', '/3d-design': '3D Design', '/franchise': 'Franchise', '/partner': 'Partner Us', '/store': 'Online Store', '/contact': 'Contact Us'
 };
 const n = (x) => Number(x || 0).toLocaleString('en-IN');
 const fmtDay = (d, opts = { day: 'numeric', month: 'short' }) => { try { return new Date(d + 'T00:00:00').toLocaleDateString('en-IN', opts); } catch (e) { return d; } };

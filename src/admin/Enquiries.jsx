@@ -5,7 +5,7 @@ import useConfirm from '../components/Confirm.jsx';
 import { fmtDate } from '../store/storeUtils.jsx';
 
 // All website form submissions: home consultation, contact quote, factory collaboration.
-const TYPES = { consultation: 'Free consultation (Home)', quote: 'Quote request (Contact)', collaboration: 'B2B collaboration (Factory)', partner: 'Partner' };
+const TYPES = { consultation: 'Free consultation (Home)', quote: 'Quote request (Contact)', collaboration: 'B2B collaboration (Factory)', partner: 'Partner / Franchise' };
 const TONE = { new: 'danger', contacted: 'warning', closed: 'success' };
 
 export default function Enquiries({ onAuthError }) {

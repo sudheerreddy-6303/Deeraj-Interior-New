@@ -97,6 +97,22 @@ export default function Checkout({ show, onHide, totals, settings: s, coupon, on
               {['Address', 'Payment', 'Review'].map((n, i) => <li key={n} className={i + 1 < step ? 'done' : i + 1 === step ? 'on' : ''}><span>{i + 1}</span>{n}</li>)}
             </ol>
 
+            {/* coupon on every step (Buy now skips the cart) */}
+            {onCoupon && (
+              <div className="co-cbar">
+                <form className="coupon co-coupon" onSubmit={(e) => { e.preventDefault(); onCoupon(code); if (coupon) setCode(''); }}>
+                  <label className="visually-hidden" htmlFor="co-coupon">Coupon code</label>
+                  <input id="co-coupon" className="form-control" placeholder="Have a coupon code?" value={coupon ? coupon.code : code} readOnly={!!coupon} onChange={(e) => setCode(e.target.value)} autoComplete="off" />
+                  <button type="submit" className="btn btn-outline">{coupon ? 'Remove' : 'Apply'}</button>
+                </form>
+                <div className="co-ctot">
+                  <small>Order total</small>
+                  <b>{money(t.total)}</b>
+                  {coupon && t.disc > 0 && <span>You save {money(t.disc)} with {coupon.code}</span>}
+                </div>
+              </div>
+            )}
+
             {step === 1 && (
               <form className="co-form" noValidate onSubmit={next}>
                 <div className="row g-3">
@@ -140,13 +156,6 @@ export default function Checkout({ show, onHide, totals, settings: s, coupon, on
                 <div className="rev-items">
                   {t.items.map((i) => <div key={i.key}><span>{lineName({ name: i.p.name, color: i.color })} × {i.qty}</span><b>{money(i.p.price * i.qty)}</b></div>)}
                 </div>
-                {onCoupon && (
-                  <form className="coupon co-coupon" onSubmit={(e) => { e.preventDefault(); onCoupon(code); if (coupon) setCode(''); }}>
-                    <label className="visually-hidden" htmlFor="co-coupon">Coupon code</label>
-                    <input id="co-coupon" className="form-control" placeholder="Have a coupon code?" value={coupon ? coupon.code : code} readOnly={!!coupon} onChange={(e) => setCode(e.target.value)} autoComplete="off" />
-                    <button type="submit" className="btn btn-outline">{coupon ? 'Remove' : 'Apply'}</button>
-                  </form>
-                )}
                 <Totals t={t} coupon={coupon} />
                 {err && <div className="alert alert-danger py-2 mt-3 mb-0" role="alert">{err}</div>}
                 <div className="co-nav">
