@@ -920,6 +920,7 @@ function setHidden(id, v) { var e = document.getElementById(id); if (e) e.hidden
     home: [['st-home', 'tv-marble', { sway: true }, 'front']],
     about: [['st-about', 'assembly', { spin: true, variant: 'wardrobe' }, 'front']],
     services: [['st-services', 'office', { sway: true }, 'front']],
+    commercial: [['st-services', 'office', { sway: true }, 'front']],
     factory: [['st-factory', 'kitchen', {}, 'corner'], ['st-assembly', 'assembly', { spin: true, variant: 'kitchen', onStep: function (s) { document.querySelectorAll('#flow > div').forEach(function (d, i) { d.classList.toggle('on', i === s); }); } }, 'front']],
     projects: [['st-projects', 'towers', { spin: true }, 'front']],
     gallery: [['st-gallery', null, {}, 'front']],

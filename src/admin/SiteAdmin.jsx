@@ -180,6 +180,9 @@ const FIELDS = [
   ['Contact', [
     ['phone', 'Phone (shown on the Contact page)'], ['email', 'Email'], ['whatsapp', 'WhatsApp number with country code, digits only (all WhatsApp buttons)']
   ]],
+  ['Modular Factory page', [
+    ['factory.videoUrl', 'Factory video – Google Drive or YouTube link (Drive: share as "Anyone with the link"; empty = video hidden)']
+  ]],
   ['Franchise page', [
     ['franchise.formUrl', 'Google Form link for the "Scan here" QR code (empty = QR hidden)']
   ]],

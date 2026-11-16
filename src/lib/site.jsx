@@ -17,6 +17,8 @@ export const TEXT_DEFAULTS = {
   phone: '+91 90007 00930',
   email: 'deerajinteriors@gmail.com',
   whatsapp: '919000700930',
+  'factory.videoUrl': 'https://www.youtube.com/watch?v=4a4sK6UAR-k', // previous (Drive): https://drive.google.com/file/d/1fu6oM3hG3xBrNQm43KPmWS31383b18Pl/view?usp=sharing
+  // Google Drive / YouTube link for the factory video (Admin → Text & contact)
   'franchise.formUrl': 'https://docs.google.com/forms/d/e/1FAIpQLSc9jQ28-ZAS7tQ3IP--q29SUun36eZSyjpGVfomj0ifPjTN6g/viewform?usp=publish-editor',
   'social.linkedin': '', 'social.instagram': '', 'social.youtube': '', 'social.facebook': ''
 };

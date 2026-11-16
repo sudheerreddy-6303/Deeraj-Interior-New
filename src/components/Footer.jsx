@@ -12,7 +12,7 @@ export const SOCIAL = {
   facebook: ''
 };
 
-const QUICK = [['/', 'Home'], ['/about', 'About Us'], ['/services', 'Services'], ['/projects', 'Projects'], ['/services#services-process', 'Process'], ['/contact', 'Contact']];
+const QUICK = [['/', 'Home'], ['/about', 'About Us'], ['/commercial-projects', 'Commercial Projects'], ['/projects', 'Projects'], ['/about#services-process', 'Process'], ['/contact', 'Contact']];
 
 const LOCATIONS_BUILTIN = [
   { name: 'Suchitra-Kompally Experience Center', address: 'Plot 119, Suchitra Circle, Pet Basheerabad, Hyderabad – 500067', phone: '+91 90007 00930', map: 'https://maps.google.com/?q=Suchitra+Circle+Hyderabad' },
@@ -43,8 +43,8 @@ const SERVICES = [
   ['wardrobe', 'Wardrobes', '/3d-design#gallery-wardrobes'],
   ['tv', 'TV Units', '/3d-design#gallery-tvunits'],
   ['sofa', 'Living & Dining', '/gallery#gallery-photos'],
-  ['office', 'Office Interiors', '/services#services-office'],
-  ['layers', 'Commercial Interiors', '/services#services-office']
+  ['office', 'Office Interiors', '/commercial-projects#services-office'],
+  ['layers', 'Commercial Interiors', '/commercial-projects#services-office']
 ];
 const WHY = [['cube', 'Free 3D Design'], ['tag', '10% Off First Order'], ['shield', '5-Year Warranty'], ['factory', 'In-House Modular Factory']];
 

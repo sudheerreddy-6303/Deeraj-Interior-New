@@ -5,7 +5,7 @@ import { useToast } from '../components/Toasts.jsx';
 // Website visitors on the admin dashboard, with Today / Yesterday / 7 days / 30 days / Custom filters.
 const RANGES = [['today', 'Today'], ['yesterday', 'Yesterday'], ['7d', 'Last 7 days'], ['30d', 'Last 30 days'], ['custom', 'Custom']];
 const PAGE_NAMES = {
-  '/': 'Home', '/about': 'About Us', '/services': 'Services', '/factory': 'Modular Factory', '/projects': 'Our Projects',
+  '/': 'Home', '/about': 'About Us', '/services': 'Services', '/commercial-projects': 'Commercial Projects', '/factory': 'Modular Factory', '/projects': 'Our Projects',
   '/gallery': 'Gallery', '/3d-design': '3D Design', '/franchise': 'Franchise', '/partner': 'Partner Us', '/store': 'Online Store', '/contact': 'Contact Us'
 };
 const n = (x) => Number(x || 0).toLocaleString('en-IN');

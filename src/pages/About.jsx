@@ -1,12 +1,19 @@
 import { Link } from 'react-router-dom';
 import { useSite } from '../lib/site.jsx';
 import usePage from '../lib/usePage.js';
+import { OfficeSection, ProcessSection, TurnkeySection, RenovationSection } from './Services.jsx';
 
 // About page. Content and layout come from the Deeraj Interiors design; 3D stages and
 // animations are attached by usePage() after the page renders.
+// "Suchitra-Kompally Experience Center" → ["Suchitra-Kompally", "Experience Center"]
+const splitLoc = (name) => {
+  const m = /^(.*?)\s+((?:Modular\s+)?Factory|Experience\s+Cent(?:er|re)|Showroom|Office)$/i.exec(String(name || '').trim());
+  return m ? [m[1], m[2]] : [name, ''];
+};
+
 export default function About() {
   const ref = usePage('about');
-  const { img, wa } = useSite(); // photos from the database (Admin → Website → Page images)
+  const { img, wa, locations } = useSite(); // photos from the database (Admin → Website → Page images)
   return (
     <div ref={ref} className="page" id="p-about" data-page="about">
       <section className="ab2-hero">
@@ -119,18 +126,23 @@ export default function About() {
               <p>To scale craftsmanship and deliver 100+ quality-controlled projects annually.</p>
             </article>
           </div>
-          <div className="ab2-visit">
-            <span className="ab2-pin">
-              <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M12 22s7-6.1 7-12a7 7 0 0 0-14 0c0 5.9 7 12 7 12z" />
-                <circle cx="12" cy="10" r="2.5" />
-              </svg>
-            </span>
-            <span>
-              <small>Experience Center</small>
-              <b>Kompally</b>
-            </span>
-            <Link className="btn btn-outline" to="/contact">Plan a visit</Link>
+          {/* all experience centres + factory (from Admin → Website → Text & contact) */}
+          <div className="ab2-visits">
+            {locations.map((l) => (
+              <div className="ab2-visit" key={l.name}>
+              <span className="ab2-pin">
+                <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M12 22s7-6.1 7-12a7 7 0 0 0-14 0c0 5.9 7 12 7 12z" />
+                  <circle cx="12" cy="10" r="2.5" />
+                </svg>
+              </span>
+                <span>
+                  <small>{splitLoc(l.name)[1] || 'Visit us'}</small>
+                  <b>{splitLoc(l.name)[0]}</b>
+                </span>
+                {l.map ? <a className="btn btn-outline" href={l.map} target="_blank" rel="noreferrer">Plan a visit</a> : <Link className="btn btn-outline" to="/contact">Plan a visit</Link>}
+              </div>
+            ))}
           </div>
         </div>
       </section>
@@ -207,6 +219,29 @@ export default function About() {
           </div>
         </div>
       </section>
+      {/* Our services (moved here from the Services page) */}
+      <section className="section band ab-svc" id="about-services">
+        <div className="wrap">
+          <div className="sec-head">
+            <div>
+              <p className="eyebrow">Our services</p>
+              <h2 className="h2">{'Homes, offices and '}<span className="hl">everything in between</span></h2>
+              <p className="lead">Office and commercial interiors, turnkey projects and renovations — planned, manufactured and delivered by one team.</p>
+            </div>
+            <Link className="btn btn-primary" to="/contact">Request for a quote</Link>
+          </div>
+          <nav className="sv-nav" aria-label="Our services">
+            <Link to="/about#services-office"><span>01</span><b>{'Office & Commercial'}</b></Link>
+            <Link to="/about#services-process"><span>02</span><b>Our Process</b></Link>
+            <Link to="/about#services-turnkey"><span>03</span><b>Turnkey Projects</b></Link>
+            <Link to="/about#services-renovation"><span>04</span><b>{'Renovation & Re-modelling'}</b></Link>
+          </nav>
+        </div>
+      </section>
+      <OfficeSection />
+      <ProcessSection />
+      <TurnkeySection />
+      <RenovationSection />
       <section className="section" style={{ paddingTop: "0" }}>
         <div className="wrap">
           <div className="cta ab2-cta">

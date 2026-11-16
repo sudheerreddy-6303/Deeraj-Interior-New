@@ -10,7 +10,7 @@ import { money, off, maxStock, ProductMedia } from '../store/storeUtils.jsx';
 
 const TILES = [
   ['about', '/about', 'About Us', 'Our story, team and why families trust us', '/img/living-1.jpg'],
-  ['services', '/services', 'Services', 'Kitchens, wardrobes, full homes & commercial', '/img/kitchen-1.jpg'],
+  ['services', '/about#about-services', 'Services', 'Kitchens, wardrobes, full homes & commercial', '/img/kitchen-1.jpg'],
   ['factory', '/factory', 'Modular Factory', '15,000 sq.ft in-house manufacturing', '/img/franchise-factory-hd.jpg'],
   ['projects', '/projects', 'Our Projects', 'Apartments, villas and homes we delivered', '/img/living-2.jpg'],
   ['gallery', '/gallery', 'Gallery', 'Real photos of Deeraj homes', '/img/bedroom-3.jpg'],

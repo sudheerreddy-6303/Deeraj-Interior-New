@@ -3,6 +3,7 @@ import { Modal } from 'react-bootstrap';
 import { money, off, colorsOf, vStock, vImgs, keyOf, paras, ProductMedia, Stepper } from './storeUtils.jsx';
 import { fileUrl } from '../lib/api.js';
 import RelatedProducts from './RelatedProducts.jsx';
+import ShareProduct from './ShareProduct.jsx';
 
 // Product detail: 4 photos + 1 video gallery (swipe or arrows), colour swatches, description and specs.
 export default function ProductModal({ p, color, onColor, settings, catName, cart, onAdd, onBuy, onClose, products, onOpen, page }) {
@@ -96,6 +97,7 @@ export default function ProductModal({ p, color, onColor, settings, catName, car
                 <button type="button" className="btn btn-primary" onClick={() => onBuy(ck)}>Buy now</button>
               </div>
             ) : <a className="btn btn-wa" href={notifyMsg}>Notify me on WhatsApp</a>}
+            <ShareProduct p={p} />
           </div>
         </div>
 

@@ -7,6 +7,7 @@ const TITLES = {
   home: 'Deeraj Interiors | Interior Design & Modular Furniture, Hyderabad',
   about: 'About Us | Deeraj Interiors',
   services: 'Services | Deeraj Interiors',
+  commercial: 'Commercial Projects | Deeraj Interiors',
   factory: 'Modular Factory | Deeraj Interiors',
   projects: 'Our Projects | Deeraj Interiors',
   gallery: 'Gallery | Deeraj Interiors',

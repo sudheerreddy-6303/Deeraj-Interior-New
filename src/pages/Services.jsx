@@ -2,59 +2,14 @@ import { Link } from 'react-router-dom';
 import { useSite } from '../lib/site.jsx';
 import usePage from '../lib/usePage.js';
 
-// Services page. Content and layout come from the Deeraj Interiors design; 3D stages and
-// animations are attached by usePage() after the page renders.
-export default function Services() {
-  const ref = usePage('services');
-  const { img } = useSite(); // photos from the database (Admin → Website → Page images)
+// Services content, split into sections so they can be shown on other pages:
+// Office & Commercial → Commercial Projects page (/commercial-projects);
+// Process, Turnkey and Renovation → About Us page. The full /services page still works for old links.
+// Office & commercial interiors
+export function OfficeSection() {
+  const { img } = useSite(); // eslint-disable-line no-unused-vars
   return (
-    <div ref={ref} className="page" id="p-services" data-page="services">
-      <section>
-        <div className="wrap">
-          <div className="hero3d">
-            <div className="rise">
-              <span className="crumbs">
-                <Link to="/">Home</Link>
-                {" / Services"}
-              </span>
-              <p className="eyebrow" style={{ marginTop: "18px" }}>Our services</p>
-              <h1 className="h1">
-                {"Homes, offices and "}
-                <em className="hl">everything in between</em>
-              </h1>
-              <p className="lead">Office and commercial interiors, turnkey projects and renovations — planned, manufactured and delivered by one team.</p>
-              <div className="actions" style={{ marginTop: "26px" }}>
-                <Link className="btn btn-primary" to="/contact">Request for a quote</Link>
-              </div>
-            </div>
-            <div className="stage" id="st-services">
-              <div className="s-load">Loading 3D office…</div>
-              <div className="s-hint">
-                <span className="live" />
-                Live 3D office · drag to look around
-              </div>
-            </div>
-          </div>
-          <nav className="sv-nav" aria-label="Services">
-            <Link to="/services#services-office">
-              <span>01</span>
-              <b>{"Office & Commercial"}</b>
-            </Link>
-            <Link to="/services#services-process">
-              <span>02</span>
-              <b>Our Process</b>
-            </Link>
-            <Link to="/services#services-turnkey">
-              <span>03</span>
-              <b>Turnkey Projects</b>
-            </Link>
-            <Link to="/services#services-renovation">
-              <span>04</span>
-              <b>{"Renovation & Re-modelling"}</b>
-            </Link>
-          </nav>
-        </div>
-      </section>
+    <>
       <section className="section" id="services-office">
         <div className="wrap">
           <header className="sv-head">
@@ -373,6 +328,15 @@ export default function Services() {
           </div>
         </div>
       </section>
+    </>
+  );
+}
+
+// Our process + FAQ
+export function ProcessSection() {
+  const { img } = useSite(); // eslint-disable-line no-unused-vars
+  return (
+    <>
       <section className="section band" id="services-process">
         <div className="wrap">
           <header className="sv-head">
@@ -485,6 +449,15 @@ export default function Services() {
           </div>
         </div>
       </section>
+    </>
+  );
+}
+
+// Turnkey projects
+export function TurnkeySection() {
+  const { img } = useSite(); // eslint-disable-line no-unused-vars
+  return (
+    <>
       <section className="section" id="services-turnkey">
         <div className="wrap">
           <header className="sv-head">
@@ -603,6 +576,15 @@ export default function Services() {
           </figure>
         </div>
       </section>
+    </>
+  );
+}
+
+// Renovation & re-modelling
+export function RenovationSection() {
+  const { img } = useSite(); // eslint-disable-line no-unused-vars
+  return (
+    <>
       <section className="section band" id="services-renovation">
         <div className="wrap">
           <header className="sv-head">
@@ -770,6 +752,67 @@ export default function Services() {
           </div>
         </div>
       </section>
+    </>
+  );
+}
+
+// Services page. Content and layout come from the Deeraj Interiors design; 3D stages and
+// animations are attached by usePage() after the page renders.
+export default function Services() {
+  const ref = usePage('services');
+  const { img } = useSite(); // eslint-disable-line no-unused-vars
+  return (
+    <div ref={ref} className="page" id="p-services" data-page="services">
+      <section>
+        <div className="wrap">
+          <div className="hero3d">
+            <div className="rise">
+              <span className="crumbs">
+                <Link to="/">Home</Link>
+                {" / Services"}
+              </span>
+              <p className="eyebrow" style={{ marginTop: "18px" }}>Our services</p>
+              <h1 className="h1">
+                {"Homes, offices and "}
+                <em className="hl">everything in between</em>
+              </h1>
+              <p className="lead">Office and commercial interiors, turnkey projects and renovations — planned, manufactured and delivered by one team.</p>
+              <div className="actions" style={{ marginTop: "26px" }}>
+                <Link className="btn btn-primary" to="/contact">Request for a quote</Link>
+              </div>
+            </div>
+            <div className="stage" id="st-services">
+              <div className="s-load">Loading 3D office…</div>
+              <div className="s-hint">
+                <span className="live" />
+                Live 3D office · drag to look around
+              </div>
+            </div>
+          </div>
+          <nav className="sv-nav" aria-label="Services">
+            <Link to="/commercial-projects#services-office">
+              <span>01</span>
+              <b>{"Office & Commercial"}</b>
+            </Link>
+            <Link to="/about#services-process">
+              <span>02</span>
+              <b>Our Process</b>
+            </Link>
+            <Link to="/about#services-turnkey">
+              <span>03</span>
+              <b>Turnkey Projects</b>
+            </Link>
+            <Link to="/about#services-renovation">
+              <span>04</span>
+              <b>{"Renovation & Re-modelling"}</b>
+            </Link>
+          </nav>
+        </div>
+      </section>
+      <OfficeSection />
+      <ProcessSection />
+      <TurnkeySection />
+      <RenovationSection />
     </div>
   );
 }

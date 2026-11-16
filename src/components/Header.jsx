@@ -6,11 +6,16 @@ import { Offcanvas } from 'react-bootstrap';
 // Main navigation. Desktop: links with hover menus. Phones and tablets: Bootstrap off-canvas menu.
 export const NAV = [
   { page: 'home', to: '/', label: 'Home' },
-  { page: 'about', to: '/about', label: 'About Us' },
   {
-    page: 'services', to: '/services', label: 'Services', menu: [
-      ['/services#services-office', 'Office / commercial spaces'], ['/services#services-process', 'Our process'],
-      ['/services#services-turnkey', 'Turnkey projects'], ['/services#services-renovation', 'Renovation & re-modelling']
+    page: 'about', to: '/about', label: 'About Us', menu: [
+      ['/about#about-story', 'Our story'], ['/about#about-team', 'Our team'], ['/about#about-services', 'Our services'], ['/about#services-office', 'Office & commercial'],
+      ['/about#services-process', 'Our process'], ['/about#services-turnkey', 'Turnkey projects'], ['/about#services-renovation', 'Renovation & re-modelling']
+    ]
+  },
+  {
+    page: 'commercial', to: '/commercial-projects', label: 'Commercial Projects', menu: [
+      ['/commercial-projects#services-office', 'Office & commercial interiors'], ['/commercial-projects#services-office', 'Retail & showrooms'],
+      ['/factory#factory-b2b', 'B2B partnership'], ['/contact', 'Get a quote']
     ]
   },
   {
@@ -35,7 +40,7 @@ export const NAV = [
 ];
 
 // Menu items that open no dropdown (desktop) and show no sub-links (mobile). Their MEGA entry is kept, unused.
-const NO_DROPDOWN = new Set(['partner']);
+const NO_DROPDOWN = new Set(['partner', 'commercial', 'about']); // menus kept in NAV, dropdown hidden
 const megaOf = (n) => (NO_DROPDOWN.has(n.page) ? null : MEGA[n.page]);
 const NAV_SHOWN = () => NAV.map((n) => (NO_DROPDOWN.has(n.page) ? { ...n, menu: null } : n));
 
@@ -55,9 +60,9 @@ export const MEGA = {
   services: {
     img: '/img/kitchen-1.jpg', caption: 'Homes, offices and everything in between', cta: ['/services', 'All services'],
     groups: [
-      { icon: 'home', title: 'Home Interiors', links: [['/3d-design#gallery-tvunits', 'Living & TV Units'], ['/3d-design#gallery-bedrooms', 'Bedroom'], ['/services#services-turnkey', 'Turnkey Projects'], ['/services#services-renovation', 'Renovation']] },
+      { icon: 'home', title: 'Home Interiors', links: [['/3d-design#gallery-tvunits', 'Living & TV Units'], ['/3d-design#gallery-bedrooms', 'Bedroom'], ['/about#services-turnkey', 'Turnkey Projects'], ['/about#services-renovation', 'Renovation']] },
       { icon: 'modular', title: 'Modular Solutions', links: [['/3d-design#gallery-kitchens', 'Modular Kitchen'], ['/3d-design#gallery-wardrobes', 'Wardrobes'], ['/3d-design#gallery-tvunits', 'TV Units'], ['/factory#factory-studio', '3D Kitchen Studio', true]] },
-      { icon: 'building', title: 'Commercial Interiors', links: [['/services#services-office', 'Office Interiors'], ['/services#services-office', 'Retail & Showrooms'], ['/services#services-process', 'Our Process'], ['/factory#factory-b2b', 'B2B Partnership']] }
+      { icon: 'building', title: 'Commercial Interiors', links: [['/commercial-projects#services-office', 'Office Interiors'], ['/commercial-projects#services-office', 'Retail & Showrooms'], ['/about#services-process', 'Our Process'], ['/factory#factory-b2b', 'B2B Partnership']] }
     ]
   },
   factory: {
@@ -123,18 +128,20 @@ function MegaMenu({ m }) {
 const Chevron = () => (
   <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6" /></svg>
 );
+const TIco = ({ d }) => <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>;
 const Badge3D = () => <span className="badge3d">3D</span>;
 
 export default function Header() {
-  const { img, wa } = useSite();
+  const { img, wa, t } = useSite();
   const [open, setOpen] = useState(false);
   const location = useLocation();
   const { hash } = location;
   const hashOwner = NAV.some((x) => x.hash && x.hash === hash && x.to.split('#')[0] === location.pathname); // e.g. 3D Design on /gallery#gallery-viewer
   // hush: hide an open mega menu right after a link in it is clicked (until the mouse leaves the bar)
   const [hush, setHush] = useState(false);
-  const first = useRef(true);
-  useEffect(() => { setOpen(false); if (first.current) { first.current = false; return; } setHush(true); const a = document.activeElement; if (a && a.closest && a.closest('.links')) a.blur(); }, [location.pathname, location.hash]);
+  const first = useRef(true); // (kept) previous first-render guard
+  const lastUrl = useRef(location.pathname + location.hash); // only hush when the page really changed (also safe in dev double-render)
+  useEffect(() => { setOpen(false); const u = location.pathname + location.hash; if (lastUrl.current === u) return; lastUrl.current = u; setHush(true); const a = document.activeElement; if (a && a.closest && a.closest('.links')) a.blur(); }, [location.pathname, location.hash]);
 
   // glass menu bar: see-through at the top (over the home hero photo), solid white after scrolling
   const [scrolled, setScrolled] = useState(false);
@@ -145,12 +152,31 @@ export default function Header() {
   }, [location.pathname]);
   const overHero = false; // see-through over the home hero is switched off: plain white bar everywhere (was: location.pathname === '/')
 
+  const SHOW_TOPBAR = true; // thin contact bar above the menu (set false to hide)
+  const phone = t('phone') || '+91 90007 00930';
+  const email = t('email') || 'deerajinteriors@gmail.com';
   return (
+    <>
+    {SHOW_TOPBAR && (
+      <div className="topbar">
+        <div className="wrap topbar-in">
+          <div className="topbar-l">
+            <a href={`tel:${phone.replace(/[^\d+]/g, '')}`}><TIco d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z" />{phone}</a>
+            <a href={`mailto:${email}`} className="topbar-mail"><TIco d="M4 4h16v16H4zM4 6l8 7 8-7" />{email}</a>
+            <span className="topbar-loc"><TIco d="M12 22s7-6.1 7-12a7 7 0 0 0-14 0c0 5.9 7 12 7 12zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z" />Kompally · Hitech City · Medchal factory</span>
+          </div>
+          <div className="topbar-r">
+            <span>Free 3D design with every home</span>
+            <a href={wa()} target="_blank" rel="noopener noreferrer" className="topbar-wa">WhatsApp us</a>
+          </div>
+        </div>
+      </div>
+    )}
     <header className={'site-nav nav-dark nav-glass' + (scrolled ? ' is-solid' : '') + (overHero && !scrolled ? ' over-hero' : '') + (hush ? ' mega-hush' : '')} onMouseLeave={() => setHush(false)}>
       <div className="wrap">
         <div className="nav-in">
           <Link className="brand brand-logo" to="/" aria-label="Deeraj Interiors home"><img className="logo-on-dark" src={img('brand.logoLight', '/logo-light.png')} alt="Deeraj Interiors" width="523" height="129" /><img className="logo-on-light" src={img('brand.logo', '/logo.png')} alt="" aria-hidden="true" width="523" height="129" /></Link>
-          <nav className="links" aria-label="Main">
+          <nav className="links" aria-label="Main" onClick={(e) => { if (e.target.closest && e.target.closest('.mega a, .menu a')) setHush(true); }}>
             {NAV_SHOWN().map((n) => (
               <div className={'dd' + (megaOf(n) ? ' has-mega' : '')} key={n.page}>
                 <NavLink end={n.page === 'home'} className={({ isActive }) => 'nl' + (isActive && (n.hash ? hash === n.hash : !hashOwner) ? ' active' : '')} to={n.to}>
@@ -194,5 +220,6 @@ export default function Header() {
         </Offcanvas.Body>
       </Offcanvas>
     </header>
+    </>
   );
 }

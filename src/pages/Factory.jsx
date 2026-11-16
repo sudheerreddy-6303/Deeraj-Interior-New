@@ -3,11 +3,82 @@ import { useSite } from '../lib/site.jsx';
 import usePage from '../lib/usePage.js';
 import { FactoryForm } from '../components/Forms.jsx';
 
+// Factory video from Admin → Website → Text & contact ("factory.videoUrl").
+// Google Drive share link → Drive player; YouTube link → YouTube player; direct .mp4 → video tag.
+export function videoEmbed(u) {
+  const s = String(u || '').trim();
+  if (!s) return null;
+  let m = s.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=)([\w-]{10,})/);
+  if (m) return { kind: 'frame', src: `https://drive.google.com/file/d/${m[1]}/preview` };
+  m = s.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{11})/);
+  if (m) return { kind: 'frame', src: `https://www.youtube.com/embed/${m[1]}?rel=0` };
+  if (/\.(mp4|webm)(\?|$)/i.test(s) || /^\/uploads\//.test(s)) return { kind: 'video', src: s };
+  return null; // not a video link (e.g. a Drive folder or quota page)
+}
+
+// Set to '/video/factory.mp4' after copying the MP4 into client/public/video (true muted autoplay + loop).
+const FACTORY_MP4 = '';
+
+function FactoryVideo() {
+  const { t, img } = useSite();
+  const v = videoEmbed(t('factory.videoUrl'));
+  if (!v) return null;
+  return (
+    <section className="section band" id="factory-video">
+      <div className="wrap">
+        <div className="sec-head">
+          <div>
+            <p className="eyebrow">Factory tour</p>
+            <h2 className="h2">{'Watch our '}<span className="hl">modular factory</span>{' in action'}</h2>
+            <p className="lead">A look inside our 15,000+ sq.ft facility in Medchal: CNC cutting, edge banding, boring, assembly and quality checks.</p>
+          </div>
+          <a className="btn btn-primary" href="#factory-form">Book Factory Visit</a>
+        </div>
+        <div className="fv-frame">
+          {v.kind === 'frame'
+            ? <iframe src={v.src} title="Deeraj Modulars factory video" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowFullScreen loading="lazy" />
+            : <video src={img('factory.video', v.src)} controls playsInline preload="metadata" poster="/img/factory-floor.jpg" />}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 // Factory page. Content and layout come from the Deeraj Interiors design; 3D stages and
 // animations are attached by usePage() after the page renders.
+// Sections that are not about the factory are hidden (set to true to show them again).
+const SHOW = { work: false, studio: false, about: false, leaders: false,
+  heroVideo: true,   // factory video in the hero instead of the live 3D (3D comes back when there is no video link)
+  videoSection: false // separate "Watch our factory" section lower on the page (off: the video is already in the hero)
+};
+
+// autoplay version of a video link (muted, so browsers allow it to start by itself)
+function autoplaySrc(v) {
+  if (!v || v.kind !== 'frame') return v && v.src;
+  if (/youtube\.com\/embed\/([\w-]{11})/.test(v.src)) {
+    const id = v.src.match(/embed\/([\w-]{11})/)[1];
+    return `https://www.youtube.com/embed/${id}?autoplay=1&mute=1&loop=1&playlist=${id}&controls=0&rel=0&playsinline=1&modestbranding=1`;
+  }
+  return `${v.src}?autoplay=1&mute=1`; // Google Drive player
+}
+
+function HeroVideo({ v }) {
+  const { img } = useSite();
+  return (
+    <div className={'stage mf-hero-stage mf-hero-video' + (/youtube/.test(v.src) ? ' is-yt' : '')}>
+      {v.kind === 'frame'
+        ? <iframe src={autoplaySrc(v)} title="Deeraj Modulars factory video" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen />
+        : <video src={img('factory.video', v.src)} autoPlay muted loop playsInline preload="auto" poster="/img/factory-floor.jpg" />}
+      <div className="s-hint"><span className="live" />Inside our Medchal factory</div>
+    </div>
+  );
+}
+
 export default function Factory() {
   const ref = usePage('factory');
-  const { img, wa } = useSite(); // photos from the database (Admin → Website → Page images)
+  const { img, wa, t } = useSite(); // photos from the database (Admin → Website → Page images)
+  // factory video: a local MP4 (public/video/factory.mp4 when added) wins, else the Drive / YouTube link
+  const heroVid = SHOW.heroVideo ? (FACTORY_MP4 ? { kind: 'video', src: FACTORY_MP4 } : videoEmbed(t('factory.videoUrl'))) : null;
   return (
     <div ref={ref} className="page" id="p-factory" data-page="factory">
       <section className="mf-hero">
@@ -53,6 +124,7 @@ export default function Factory() {
                 </div>
               </div>
             </div>
+            {heroVid ? <HeroVideo v={heroVid} /> : (
             <div className="stage mf-hero-stage" id="st-assembly">
               <div className="s-load">Loading 3D assembly…</div>
               <div className="s-hint">
@@ -64,6 +136,7 @@ export default function Factory() {
                 <span>Process Stages</span>
               </div>
             </div>
+            )}
           </div>
         </div>
       </section>
@@ -173,31 +246,32 @@ export default function Factory() {
           </div>
           <div className="mf-strip">
             <figure className="ph">
-              <img src={img('factory.1', '/img/kitchen-1.jpg')} alt="Modular kitchen by Deeraj Interiors" loading="lazy" />
-              <figcaption>Modular Kitchen</figcaption>
+              <img src={img('factory.1', '/img/factory-floor.jpg')} alt="Deeraj Modulars production floor" loading="lazy" />
+              <figcaption>Production Floor</figcaption>
             </figure>
             <figure className="ph">
-              <img src={img('factory.2', '/img/wardrobe-1.jpg')} alt="Wardrobe by Deeraj Interiors" loading="lazy" />
-              <figcaption>Wardrobe Design</figcaption>
+              <img src={img('factory.2', '/img/factory-cnc.jpg')} alt="CNC panel saw at the Deeraj factory" loading="lazy" />
+              <figcaption>CNC Panel Cutting</figcaption>
             </figure>
-            <figure className="ph ph-empty">
-              <span className="tag">Photo needed: factory floor</span>
-              <figcaption>Factory Floor</figcaption>
+            {/* previous placeholder: <figure className="ph ph-empty"><span className="tag">Photo needed: factory floor</span><figcaption>Factory Floor</figcaption></figure> */}
+            <figure className="ph">
+              <img src={img('factory.22', '/img/factory-operator.jpg')} alt="Machine operator at the CNC control station" loading="lazy" />
+              <figcaption>CNC Control Station</figcaption>
             </figure>
             <figure className="ph">
-              <img src={img('factory.3', '/img/living-2.jpg')} alt="Living space by Deeraj Interiors" loading="lazy" />
-              <figcaption>Living Spaces</figcaption>
+              <img src={img('factory.3', '/img/factory-hall.jpg')} alt="15,000 sq.ft factory hall" loading="lazy" />
+              <figcaption>15,000 Sq.Ft Facility</figcaption>
             </figure>
             <figure className="ph mf-finishes" aria-label="Surface finishes">
               <span style={{ background: "#f2efe9" }} />
               <span style={{ background: "repeating-linear-gradient(90deg,#6a4329 0 3px,#7d5235 3px 5px,#5b3820 5px 8px)" }} />
               <span style={{ background: "#8c9b87" }} />
               <span style={{ background: "#3b3a3c" }} />
-              <figcaption>Surface Finishes</figcaption>
+              <figcaption>Laminates &amp; Finishes</figcaption>
             </figure>
             <figure className="ph">
-              <img src={img('factory.4', '/img/bedroom-1.jpg')} alt="Bedroom interior by Deeraj Interiors" loading="lazy" />
-              <figcaption>Bedroom Interiors</figcaption>
+              <img src={img('factory.4', '/img/factory-boards.jpg')} alt="Board stock ready for production" loading="lazy" />
+              <figcaption>Board Stock</figcaption>
             </figure>
           </div>
         </div>
@@ -208,13 +282,13 @@ export default function Factory() {
             <div className="col-lg-6 split-col">
               <div className="mf-collage">
                 <div className="ph big">
-                  <img src={img('factory.5', '/img/kitchen-2.jpg')} alt="Factory-made modular kitchen" loading="lazy" />
+                  <img src={img('factory.5', '/img/factory-operator.jpg')} alt="Operator running a CNC machine" loading="lazy" />
                 </div>
                 <div className="ph">
-                  <img src={img('factory.6', '/img/wardrobe-2.jpg')} alt="Factory-finished sliding wardrobe" loading="lazy" />
+                  <img src={img('factory.6', '/img/factory-line.jpg')} alt="Panel feed line" loading="lazy" />
                 </div>
                 <div className="ph">
-                  <img src={img('factory.7', '/img/bedroom-3.jpg')} alt="Factory-finished bedroom panels" loading="lazy" />
+                  <img src={img('factory.7', '/img/factory-boards.jpg')} alt="Cut panels stacked for edge banding" loading="lazy" />
                 </div>
               </div>
             </div>
@@ -294,6 +368,7 @@ export default function Factory() {
           </div>
         </div>
       </section>
+      {SHOW.videoSection && <FactoryVideo />}
       <section className="section" id="factory-workflow">
         <div className="wrap">
           <div className="sec-head center">
@@ -400,6 +475,7 @@ export default function Factory() {
           </div>
         </div>
       </section>
+      {SHOW.work && (
       <section className="section band" id="factory-projects">
         <div className="wrap">
           <div className="sec-head">
@@ -451,6 +527,7 @@ export default function Factory() {
           </div>
         </div>
       </section>
+      )}
       <section className="section" id="factory-materials">
         <div className="wrap">
           <div className="row g-4 g-lg-5 split-row" style={{ alignItems: "start" }}>
@@ -464,7 +541,7 @@ export default function Factory() {
                 <p className="lead">
                   Carefully curated material and finish combinations based on budget, performance, and design requirements — ensuring lasting beauty with every module.
                 </p>
-                <Link className="btn btn-outline" style={{ marginTop: "24px" }} to="/factory#factory-studio">Try finishes in 3D</Link>
+                <Link className="btn btn-outline" style={{ marginTop: "24px" }} to="/3d-design">Try finishes in 3D</Link>{/* previous: to="/factory#factory-studio" */}
               </div>
             </div>
             <div className="col-lg-6 split-col">
@@ -516,6 +593,7 @@ export default function Factory() {
           </div>
         </div>
       </section>
+      {SHOW.studio && (
       <section className="section band" style={{ paddingTop: "88px" }}>
         <div className="wrap">
           <div className="sec-head">
@@ -598,12 +676,13 @@ export default function Factory() {
           </div>
         </div>
       </section>
+      )}
       <section className="section walnut" id="factory-b2b">
         <div className="wrap">
           <div className="row g-4 g-lg-5 align-items-center split-row">
             <div className="col-lg-6 split-col">
               <div className="ph" style={{ aspectRatio: "4/3.2" }}>
-                <img src={img('factory.13', '/img/living-2.jpg')} alt="Interior executed by Deeraj Interiors as a B2B partner" loading="lazy" />
+                <img src={img('factory.13', '/img/factory-floor.jpg')} alt="Deeraj Modulars factory, B2B production partner" loading="lazy" />
               </div>
             </div>
             <div className="col-lg-6 split-col">
@@ -663,7 +742,7 @@ export default function Factory() {
             <div className="col">
               <article className="mf-ideal">
                 <div className="ph">
-                  <img src={img('factory.14', '/img/bedroom-3.jpg')} alt="Project for architects" loading="lazy" />
+                  <img src={img('factory.14', '/img/factory-hall.jpg')} alt="Project for architects" loading="lazy" />
                 </div>
                 <div className="mf-ideal-b">
                   <h4>For Architects</h4>
@@ -705,7 +784,7 @@ export default function Factory() {
             <div className="col">
               <article className="mf-ideal">
                 <div className="ph">
-                  <img src={img('factory.15', '/img/wardrobe-1.jpg')} alt="Project for interior designers" loading="lazy" />
+                  <img src={img('factory.15', '/img/factory-cnc.jpg')} alt="Project for interior designers" loading="lazy" />
                 </div>
                 <div className="mf-ideal-b">
                   <h4>For Interior Designers</h4>
@@ -747,7 +826,7 @@ export default function Factory() {
             <div className="col">
               <article className="mf-ideal">
                 <div className="ph">
-                  <img src={img('factory.16', '/img/kitchen-1.jpg')} alt="Project for builders" loading="lazy" />
+                  <img src={img('factory.16', '/img/factory-line.jpg')} alt="Project for builders" loading="lazy" />
                 </div>
                 <div className="mf-ideal-b">
                   <h4>For Builders</h4>
@@ -813,6 +892,7 @@ export default function Factory() {
           </div>
         </div>
       </section>
+      {SHOW.about && (
       <section className="section">
         <div className="wrap">
           <div className="row g-4 g-lg-5 align-items-center split-row">
@@ -863,6 +943,8 @@ export default function Factory() {
           </div>
         </div>
       </section>
+      )}
+      {SHOW.leaders && (
       <section className="section band">
         <div className="wrap">
           <div className="sec-head">
@@ -915,6 +997,7 @@ export default function Factory() {
           </div>
         </div>
       </section>
+      )}
       <section className="section">
         <div className="wrap">
           <div className="mf-cta">
@@ -956,7 +1039,7 @@ export default function Factory() {
                       <circle cx="12" cy="10" r="2.5" />
                     </svg>
                   </span>
-                  Experience Center, Kompally, Hyderabad
+                  Medchal Modular Factory, Pudur, Medchal (5 min from ORR Exit 06){/* previous: Experience Center, Kompally, Hyderabad */}
                 </li>
                 <li>
                   <span className="ic">

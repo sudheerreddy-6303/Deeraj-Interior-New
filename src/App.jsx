@@ -15,6 +15,7 @@ import Gallery from './pages/Gallery.jsx';
 import Partner from './pages/Partner.jsx';
 import Franchise from './pages/Franchise.jsx';
 import Design3D from './pages/Design3D.jsx';
+import CommercialProjects from './pages/CommercialProjects.jsx';
 import Store from './pages/Store.jsx';
 import ProductPage from './pages/ProductPage.jsx';
 import Contact from './pages/Contact.jsx';
@@ -72,6 +73,7 @@ function Site() {
           <Route path="/partner" element={<Partner />} />
           <Route path="/franchise" element={<Franchise />} />
           <Route path="/3d-design" element={<Design3D />} />
+          <Route path="/commercial-projects" element={<CommercialProjects />} />
           <Route path="/store" element={<Store />} />
           <Route path="/store/product/:id" element={<ProductPage />} />
           <Route path="/contact" element={<Contact />} />

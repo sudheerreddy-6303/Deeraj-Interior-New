@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { api } from '../lib/api.js';
 import { useSite } from '../lib/site.jsx';
 import { useToast } from '../components/Toasts.jsx';
+import { ShareCardButton } from './ShareProduct.jsx';
 import { money, off, colorsOf, findColor, vStock, maxStock, imgs, keyOf, parseKey, ProductMedia, Stepper } from './storeUtils.jsx';
 import ProductModal from './ProductModal.jsx';
 import CartDrawer from './CartDrawer.jsx';
@@ -192,6 +193,7 @@ export default function Shop({ productId = null }) {
                     {p.video && <span className="b-3d">▶ Video</span>}
                   </span>
                 </button>
+                <ShareCardButton p={p} />
                 <div className="pc-body">
                   <div className="pc-top">
                     <small>{catName[p.cat] || 'Decor'}</small>
