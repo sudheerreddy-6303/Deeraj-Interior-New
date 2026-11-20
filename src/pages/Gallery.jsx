@@ -1,6 +1,10 @@
 import usePage from '../lib/usePage.js';
 import { useSite } from '../lib/site.jsx';
 import { FilterTabs, PhotoGrid } from '../components/Lists.jsx';
+import GalleryGrid from '../components/GalleryGrid.jsx';
+
+// Photos and videos from Admin → Gallery (true) or only the original fixed photos (false).
+const USE_ADMIN_GALLERY = true;
 
 // Gallery page (project photos and customers). The 3D design studio moved to pages/Design3D.jsx (/3d-design).
 // Gallery page. Content and layout come from the Deeraj Interiors design; 3D stages and
@@ -17,9 +21,9 @@ export default function Gallery() {
               {/* hidden on request: <p className="eyebrow">Types of interiors</p> */}
               <h1 className="h2">Real Deeraj homes</h1>
             </div>
-            <FilterTabs group="photos" />
+            {!USE_ADMIN_GALLERY && <FilterTabs group="photos" />}
           </div>
-          <PhotoGrid />
+          {USE_ADMIN_GALLERY ? <GalleryGrid /> : <PhotoGrid />}
         </div>
       </section>
       <section className="section" id="gallery-clients">

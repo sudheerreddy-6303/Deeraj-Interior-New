@@ -24,7 +24,7 @@ const REASONS = [
   [<><path d="M2 20V9l6 4V9l6 4V4h8v16z" /><path d="M6 17h2M11 17h2M16 17h2" /></>, 'Made in our own factory', 'Every module is cut, edge-banded and checked in our 15,000 sq.ft Medchal factory. Nothing is outsourced.'],
   [<><path d="M21 16V8l-9-5-9 5v8l9 5z" /><path d="m3.3 7 8.7 5 8.7-5M12 22V12" /></>, 'See your home in 3D first', 'You approve a free 3D design before work starts, so what you see is exactly what gets built.'],
   [<><path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" /></>, 'Itemised, transparent quotes', 'Every unit, material and finish is priced line by line. No hidden costs at handover.'],
-  [<><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /><path d="m9 12 2 2 4-4" /></>, '45-day handover, 5-year warranty', 'A fixed timeline from design approval to move-in, backed by a written 5-year warranty.']
+  [<><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /><path d="m9 12 2 2 4-4" /></>, '45-day handover, 25-year warranty', 'A fixed timeline from design approval to move-in, backed by a written 25-year warranty.']
 ];
 const STEPS = [
   ['Day 1', 'Consultation', 'Meet our designer at an experience centre or at your home. We measure and understand your needs.'],
@@ -171,8 +171,8 @@ export default function Home() {
                     <path d="m9 12 2 2 4-4" />
                   </svg>
                 </span>
-                <h3>45 days · 5-year warranty</h3>
-                <p>Clear timelines from approval to handover, backed by a 5-year warranty.</p>
+                <h3>45 days · 25-year warranty</h3>
+                <p>Clear timelines from approval to handover, backed by a 25-year warranty.</p>
               </div>
             </div>
           </div>

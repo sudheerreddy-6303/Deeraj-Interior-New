@@ -46,7 +46,7 @@ const SERVICES = [
   ['office', 'Office Interiors', '/commercial-projects#services-office'],
   ['layers', 'Commercial Interiors', '/commercial-projects#services-office']
 ];
-const WHY = [['cube', 'Free 3D Design'], ['tag', '10% Off First Order'], ['shield', '5-Year Warranty'], ['factory', 'In-House Modular Factory']];
+const WHY = [['cube', 'Free 3D Design'], ['tag', '10% Off First Order'], ['shield', '25-Year Warranty'], ['factory', 'In-House Modular Factory']];
 
 const SOC = {
   linkedin: ['LinkedIn', <path key="i" d="M6.5 9.5v8M6.5 6.5v.01M10.5 17.5v-5a2.5 2.5 0 0 1 5 0v5M10.5 9.5v8" />],

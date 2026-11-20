@@ -24,14 +24,14 @@ export const PROJECTS = [
 ];
 
 export const PHOTOS = [
-  { type: 'bedroom', file: 'bedroom-1', caption: 'Master bedroom' },
-  { type: 'kitchen', file: 'kitchen-1', caption: 'L-shaped kitchen' },
-  { type: 'living', file: 'living-1', caption: 'TV unit with display' },
-  { type: 'wardrobe', file: 'wardrobe-1', caption: 'Floor-to-ceiling wardrobe' },
-  { type: 'bedroom', file: 'bedroom-3', caption: 'Upholstered headboard wall' },
-  { type: 'kitchen', file: 'kitchen-2', caption: 'Kitchen with breakfast counter' },
-  { type: 'living', file: 'living-2', caption: 'Marble-finish TV wall' },
-  { type: 'wardrobe', file: 'wardrobe-2', caption: 'Sliding wardrobe & study' },
+  { type: 'bedroom', file: 'bedroom-1', sub: 'master', caption: 'Master bedroom' },
+  { type: 'kitchen', file: 'kitchen-1', sub: 'l', caption: 'L-shaped kitchen' },
+  { type: 'living', file: 'living-1', sub: 'tv', caption: 'TV unit with display' },
+  { type: 'wardrobe', file: 'wardrobe-1', sub: 'hinged', caption: 'Floor-to-ceiling wardrobe' },
+  { type: 'bedroom', file: 'bedroom-3', sub: 'master', caption: 'Upholstered headboard wall' },
+  { type: 'kitchen', file: 'kitchen-2', sub: 'island', caption: 'Kitchen with breakfast counter' },
+  { type: 'living', file: 'living-2', sub: 'tv', caption: 'Marble-finish TV wall' },
+  { type: 'wardrobe', file: 'wardrobe-2', sub: 'sliding', caption: 'Sliding wardrobe & study' },
   { type: 'bedroom', file: 'bedroom-4', caption: 'Bedroom with window seat' }
 ];
 

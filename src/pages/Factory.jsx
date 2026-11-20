@@ -119,7 +119,7 @@ export default function Factory() {
                   <span>Sets / month</span>
                 </div>
                 <div>
-                  <b>500+</b>
+                  <b>250+</b>{/* previous: 500+ */}
                   <span>Projects done</span>
                 </div>
               </div>
@@ -925,7 +925,7 @@ export default function Factory() {
                 <div className="mf-mission">
                   <p className="eyebrow">Our Mission</p>
                   <p>
-                    100+ quality projects annually · 5 experience centers each year · 100+ happy customers — built on trust, quality, and total transparency.
+                    100+ quality projects annually · 5 experience centers each year · 250+ happy customers — built on trust, quality, and total transparency.
                   </p>
                 </div>
                 <ul className="mf-pts">

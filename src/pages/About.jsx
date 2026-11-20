@@ -247,7 +247,7 @@ export default function About() {
           <div className="cta ab2-cta">
             <div>
               <h2>Looking for Interior Designers in Hyderabad?</h2>
-              <p>Join the 100+ homeowners and developers choosing structured execution.</p>
+              <p>Join the 250+ homeowners and developers choosing structured execution.</p>
             </div>
             <div className="actions">
               <Link className="btn btn-primary" to="/contact">Inquire About Your Project</Link>
