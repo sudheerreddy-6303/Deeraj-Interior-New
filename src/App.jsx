@@ -1,4 +1,5 @@
 import { Suspense, lazy, useEffect } from 'react';
+import Seo from './lib/seo.jsx'; // SEO tags for every page
 import { Link, Route, Routes, useLocation } from 'react-router-dom';
 import { ToastProvider } from './components/Toasts.jsx';
 import { SiteProvider } from './lib/site.jsx';
@@ -61,6 +62,7 @@ function Site() {
   return (
     <>
       <a className="visually-hidden-focusable skip" href="#main">Skip to content</a>
+      <Seo />{/* page titles, descriptions, social tags (lib/seo.jsx) */}
       <Header />
       <main id="main">
         <Routes>

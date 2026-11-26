@@ -10,7 +10,7 @@ export const PAY_STATUS = {
   pending: ['Pending', 'warning'], paid: ['Paid', 'success'], failed: ['Failed', 'danger'], cancelled: ['Cancelled', 'secondary'],
   refunded: ['Refunded', 'info'], partially_refunded: ['Part refunded', 'info']
 };
-export const PAY_METHOD = { cod: 'Cash on delivery', upi: 'UPI on delivery', pickup: 'Pay at pickup', razorpay: 'Razorpay (online)' };
+export const PAY_METHOD = { cod: 'Cash on delivery', upi: 'UPI on delivery', pickup: 'Pay at pickup', razorpay: 'Razorpay (online)', online: 'Paid online (Razorpay)' };
 
 function csv(rows) {
   const head = ['Date', 'Order', 'Customer', 'Phone', 'Method', 'Amount', 'Status', 'Refunded', 'Reference', 'Razorpay payment ID', 'Paid at'];

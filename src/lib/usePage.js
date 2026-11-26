@@ -26,7 +26,8 @@ export default function usePage(name) {
   const { hash } = useLocation();
 
   useEffect(() => {
-    document.title = TITLES[name] || TITLES.home;
+    // titles now come from lib/seo.jsx (with descriptions); previous: document.title = TITLES[name] || TITLES.home;
+    void TITLES;
     const root = ref.current;
     if (!root) return undefined;
     const cleanups = [mountPage(name), initReveal(root), initTabs(root), initHeroSlider(root)];

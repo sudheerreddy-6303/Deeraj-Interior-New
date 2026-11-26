@@ -2,14 +2,22 @@ import { Link } from 'react-router-dom';
 import usePage from '../lib/usePage.js';
 import Shop from '../store/Shop.jsx';
 import StoreCategories from '../store/StoreCategories.jsx';
+import StoreBanner from '../store/StoreBanner.jsx';
+
+// Top banner: 'A' offer banner, 'B' promo grid, 'C' sliding banner, 'D' search banner, 'E' product collage,
+// 'F' deal of the day, '' = the previous 3D hero. Preview any design with ?banner=A … F in the address bar.
+const STORE_BANNER = 'B'; // previous: '' (3D hero)
 
 // Store page. Content and layout come from the Deeraj Interiors design; 3D stages and
 // animations are attached by usePage() after the page renders.
 export default function Store() {
   const ref = usePage('store');
+  const design = (new URLSearchParams(window.location.search).get('banner') || STORE_BANNER).toUpperCase();
   return (
     <div ref={ref} className="page" id="p-store" data-page="store">
-      <StoreCategories />
+      {/* previous position of the category bar (above the banner): <StoreCategories /> */}
+      {design && <StoreBanner design={design} />}
+      {!design && (
       <section>
         <div className="wrap">
           <div className="hero3d">
@@ -47,6 +55,8 @@ export default function Store() {
           </div>
         </div>
       </section>
+      )}
+      <StoreCategories />{/* category filters below the banner */}
       <Shop />
     </div>
   );

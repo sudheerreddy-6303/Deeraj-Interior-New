@@ -13,7 +13,7 @@ import useConfirm from '../components/Confirm.jsx';
 
 export const CATEGORIES = [['bedroom', 'Bedroom'], ['living', 'Living room'], ['kitchen', 'Kitchen'], ['wardrobe', 'Wardrobe'], ['commercial', 'Commercial'], ['factory', 'Factory'], ['other', 'Other']];
 const catLabel = (k) => (CATEGORIES.find((c) => c[0] === k) || [, 'Other'])[1];
-const MAX_PHOTO = 5 * 1024 * 1024;
+const MAX_PHOTO = 10 * 1024 * 1024; // previous: 5 MB
 const MAX_VIDEO = 60 * 1024 * 1024;
 
 function Thumb({ x }) {
@@ -42,7 +42,7 @@ function ItemForm({ show, item, kind, onHide, onSaved, fail }) {
   const upload = async (file, label, k, isVideo) => {
     if (!file) return;
     if (isVideo ? !/^video\/(mp4|webm)$/.test(file.type) : !file.type.startsWith('image/')) { notify(isVideo ? 'Please choose an MP4 or WebM video.' : 'Please choose a photo (JPG, PNG or WebP).', 'danger'); return; }
-    if (file.size > (isVideo ? MAX_VIDEO : MAX_PHOTO)) { notify(isVideo ? 'The video is larger than 60 MB. Compress it, or upload it to YouTube and paste the link.' : 'The photo is larger than 5 MB.', 'danger'); return; }
+    if (file.size > (isVideo ? MAX_VIDEO : MAX_PHOTO)) { notify(isVideo ? 'The video is larger than 60 MB. Compress it, or upload it to YouTube and paste the link.' : 'The photo is larger than 10 MB.', 'danger'); return; }
     setUploading(label);
     try { const r = await uploadFile(file); setF((x) => ({ ...x, [k]: r.url })); notify(`${label} uploaded`); }
     catch (e) { fail(e); } finally { setUploading(''); }
@@ -144,7 +144,7 @@ export default function GalleryAdmin({ onAuthError }) {
     const ok = [...files].filter((f) => f.type.startsWith('image/'));
     const big = ok.filter((f) => f.size > MAX_PHOTO);
     const go = ok.filter((f) => f.size <= MAX_PHOTO);
-    if (big.length) notify(`${big.length} photo${big.length > 1 ? 's are' : ' is'} larger than 5 MB and ${big.length > 1 ? 'were' : 'was'} skipped.`, 'danger');
+    if (big.length) notify(`${big.length} photo${big.length > 1 ? 's are' : ' is'} larger than 10 MB and ${big.length > 1 ? 'were' : 'was'} skipped.`, 'danger');
     if (!go.length) return;
     setProgress({ done: 0, total: go.length });
     let added = 0;
@@ -216,7 +216,7 @@ export default function GalleryAdmin({ onAuthError }) {
           <input ref={pick} type="file" accept="image/*" multiple hidden onChange={(e) => { addPhotos(e.target.files); e.target.value = ''; }} />
           <button type="button" className="btn btn-outline-primary" onClick={() => setEdit('video')} disabled={busy}>+ Add video</button>
         </div>
-        <p className="small text-secondary mb-0 mt-2">You can select many photos at once (up to 5 MB each). Videos: paste a YouTube or Google Drive link, or upload an MP4 up to 60 MB. New items appear first on the Gallery page.</p>
+        <p className="small text-secondary mb-0 mt-2">You can select many photos at once (up to 10 MB each). Videos: paste a YouTube or Google Drive link, or upload an MP4 up to 60 MB. New items appear first on the Gallery page.</p>
         {progress && <div className="mt-3" role="status"><div className="small mb-1">Uploading {progress.done + 1 > progress.total ? progress.total : progress.done + 1} of {progress.total}… please keep this page open.</div><div className="progress" style={{ height: 6 }}><div className="progress-bar" style={{ width: `${(progress.done / progress.total) * 100}%` }} /></div></div>}
         <div className="form-check form-switch mt-3 mb-0">
           <input id="ga-builtin" className="form-check-input" type="checkbox" role="switch" checked={builtInOn} disabled={!texts} onChange={(e) => setBuiltIn(e.target.checked)} />

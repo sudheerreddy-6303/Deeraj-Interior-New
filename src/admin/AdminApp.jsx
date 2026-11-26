@@ -55,6 +55,8 @@ export default function AdminApp() {
 
   useEffect(() => {
     document.title = 'Store admin | Deeraj Interiors';
+    // keep the admin out of Google
+    let rb = document.head.querySelector('meta[name="robots"]'); if (!rb) { rb = document.createElement('meta'); rb.setAttribute('name', 'robots'); document.head.appendChild(rb); } rb.setAttribute('content', 'noindex, nofollow');
     if (!getToken()) return;
     api('/auth/me', { auth: true }).then((r) => setAdmin(r.admin)).catch(() => setToken('')).finally(() => setChecking(false));
   }, []);

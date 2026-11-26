@@ -3,6 +3,7 @@ import { Modal } from 'react-bootstrap';
 import { api } from '../lib/api.js';
 import { useToast } from '../components/Toasts.jsx';
 import { money, lineName, PAY, PAY_NOTE, Totals } from './storeUtils.jsx';
+import { payWithRazorpay } from '../lib/razorpay.js';
 
 const blank = { name: '', phone: '', email: '', address: '', city: 'Hyderabad', pincode: '' };
 const load = () => { try { return { ...blank, ...JSON.parse(localStorage.getItem('di-address') || '{}') }; } catch (e) { return blank; } };
@@ -28,10 +29,14 @@ export default function Checkout({ show, onHide, totals, settings: s, coupon, on
   const [busy, setBusy] = useState(false);
   const [placed, setPlaced] = useState(null);
   const [err, setErr] = useState('');
+  const [unpaid, setUnpaid] = useState(null); // online order placed but payment not completed yet
   const [code, setCode] = useState(''); // coupon box (Buy now skips the cart, so it is offered here too)
 
-  const options = Object.keys(PAY).filter((k) => s[k]);
-  useEffect(() => { if (show) { setStep(1); setPlaced(null); setErr(''); if (!options.includes(payment) && options[0]) setPayment(options[0]); } }, [show]); // eslint-disable-line react-hooks/exhaustive-deps
+  // previous: const options = Object.keys(PAY).filter((k) => s[k]);
+  // "UPI on delivery" is hidden when "Pay online" (Razorpay) is on, because Razorpay already takes UPI.
+  const options = Object.keys(PAY).filter((k) => s[k] && !(k === 'upi' && s.online));
+  // previous: kept the last choice (Cash on delivery first). Now "Pay online" is pre-selected when it is available.
+  useEffect(() => { if (show) { setStep(1); setPlaced(null); setUnpaid(null); setErr(''); if (options.includes('online')) setPayment('online'); else if (!options.includes(payment) && options[0]) setPayment(options[0]); } }, [show]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const t = totals(payment);
   const set = (k) => (e) => { setC((x) => ({ ...x, [k]: e.target.value })); setErrors((x) => ({ ...x, [k]: '' })); };
@@ -52,6 +57,12 @@ export default function Checkout({ show, onHide, totals, settings: s, coupon, on
         method: 'POST',
         body: { customer: c, payment, coupon: coupon ? coupon.code : '', items: t.items.map((i) => ({ productId: i.p.id, color: i.color, qty: i.qty })) }
       });
+      if (order.pay) {
+        // Pay online: the order is saved (stock reserved), now open Razorpay
+        onPlaced(order);
+        await openPayment(order, order.pay);
+        return;
+      }
       setPlaced(order);
       onPlaced(order);
       notify(`Order ${order.code} placed successfully`);
@@ -60,6 +71,27 @@ export default function Checkout({ show, onHide, totals, settings: s, coupon, on
       notify(e.message, 'danger');
       if (e.status === 409) onStockError();
     } finally { setBusy(false); }
+  };
+
+  // Razorpay popup → paid order, or "payment not completed" with a Pay now button
+  const openPayment = async (order, pay) => {
+    setBusy(true); setErr('');
+    try {
+      const paid = await payWithRazorpay(pay);
+      setUnpaid(null);
+      setPlaced({ ...paid, justPaid: true });
+      notify(`Payment successful. Order ${paid.code} is confirmed`);
+    } catch (e) {
+      setUnpaid(order);
+      if (!e.dismissed) { setErr(e.message); notify(e.message, 'danger'); } else notify('Payment not completed. You can pay now or later from My orders.', 'info');
+    } finally { setBusy(false); }
+  };
+  const payAgain = async () => {
+    setBusy(true); setErr('');
+    try {
+      const r = await api('/payments/razorpay/retry', { method: 'POST', body: { code: unpaid.code, phone: unpaid.customer.phone } });
+      await openPayment(r.order, r.pay);
+    } catch (e) { setErr(e.message); notify(e.message, 'danger'); setBusy(false); }
   };
 
   const F = ({ k, label, type = 'text', col = 'col-sm-6', ...rest }) => (
@@ -77,16 +109,31 @@ export default function Checkout({ show, onHide, totals, settings: s, coupon, on
   return (
     <Modal show={show} onHide={onHide} size="lg" centered scrollable className="di-modal" aria-labelledby="co-title">
       <Modal.Header closeButton className="border-0 pb-0">
-        <Modal.Title as="h2" id="co-title" className="sheet-title">{placed ? 'Order placed' : 'Checkout'}</Modal.Title>
+        <Modal.Title as="h2" id="co-title" className="sheet-title">{placed ? (placed.justPaid ? 'Payment successful' : 'Order placed') : unpaid ? 'Complete your payment' : 'Checkout'}</Modal.Title>
       </Modal.Header>
       <Modal.Body>
         {placed ? (
           <div className="done">
             <div className="tick"><svg aria-hidden="true" width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6 9 17l-5-5" /></svg></div>
-            <p>Thank you, {placed.customer.name}. Your order <b>{placed.code}</b> for {money(placed.total)} is placed. Our team will call {placed.customer.phone} to confirm it.</p>
+            {placed.justPaid
+              ? <p>Thank you, {placed.customer.name}. We received your payment of <b>{money(placed.total)}</b> for order <b>{placed.code}</b>. Our team will call {placed.customer.phone} with the delivery date.</p>
+              : <p>Thank you, {placed.customer.name}. Your order <b>{placed.code}</b> for {money(placed.total)} is placed. Our team will call {placed.customer.phone} to confirm it.</p>}
             <div className="actions" style={{ justifyContent: 'center' }}>
               <button type="button" className="btn btn-primary" onClick={onTrack}>Track my order</button>
               <button type="button" className="btn btn-outline" onClick={onHide}>Continue shopping</button>
+            </div>
+          </div>
+        ) : unpaid ? (
+          <div className="done co-unpaid">
+            <div className="tick tick-wait" aria-hidden="true">₹</div>
+            <p>Your order <b>{unpaid.code}</b> for <b>{money(unpaid.total)}</b> is saved, but the payment is <b>not completed</b> yet.</p>
+            <p className="small text-secondary">Please pay within 30 minutes, otherwise the order is cancelled automatically. If money was taken from your account, it will show as paid in a few minutes, so don't pay twice.</p>
+            {err && <div className="alert alert-danger py-2" role="alert">{err}</div>}
+            <div className="actions" style={{ justifyContent: 'center' }}>
+              <button type="button" className="btn btn-primary" disabled={busy} onClick={payAgain}>
+                {busy ? <><span className="spinner-border spinner-border-sm" aria-hidden="true" /> Opening payment…</> : `Pay ${money(unpaid.total)} now`}
+              </button>
+              <button type="button" className="btn btn-outline" onClick={onTrack}>Pay later from My orders</button>
             </div>
           </div>
         ) : !t.items.length ? (
@@ -151,7 +198,7 @@ export default function Checkout({ show, onHide, totals, settings: s, coupon, on
               <>
                 <div className="rev">
                   <div className="rev-box"><h3>Deliver to</h3><p>{c.name} · {c.phone}<br />{c.address}, {c.city} {c.pincode}</p><button type="button" className="linkbtn" onClick={() => setStep(1)}>Change</button></div>
-                  <div className="rev-box"><h3>Payment</h3><p>{PAY[payment]}</p><button type="button" className="linkbtn" onClick={() => setStep(2)}>Change</button></div>
+                  <div className="rev-box"><h3>Payment</h3><p>{PAY[payment]}{payment === 'online' && <small className="d-block text-secondary">Secured by Razorpay</small>}</p><button type="button" className="linkbtn" onClick={() => setStep(2)}>Change</button></div>
                 </div>
                 <div className="rev-items">
                   {t.items.map((i) => <div key={i.key}><span>{lineName({ name: i.p.name, color: i.color })} × {i.qty}</span><b>{money(i.p.price * i.qty)}</b></div>)}
@@ -161,7 +208,7 @@ export default function Checkout({ show, onHide, totals, settings: s, coupon, on
                 <div className="co-nav">
                   <button type="button" className="btn btn-outline" onClick={() => setStep(2)}>Back</button>
                   <button type="button" className="btn btn-primary" disabled={busy} onClick={place}>
-                    {busy ? <><span className="spinner-border spinner-border-sm" aria-hidden="true" /> Placing your order…</> : `Place order · ${money(t.total)}`}
+                    {busy ? <><span className="spinner-border spinner-border-sm" aria-hidden="true" /> {payment === 'online' ? 'Opening secure payment…' : 'Placing your order…'}</> : payment === 'online' ? `Pay ${money(t.total)} securely` : `Place order · ${money(t.total)}`}
                   </button>
                 </div>
               </>

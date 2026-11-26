@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api } from '../lib/api.js';
 import { useToast } from '../components/Toasts.jsx';
+import { StoreBannerPhotos, StoreBannerText } from './SiteAdmin.jsx';
 
 // Store settings: delivery fee, free-delivery limit, payment options, banner, coupons, admin password.
 export default function Settings({ onAuthError }) {
@@ -64,6 +65,13 @@ export default function Settings({ onAuthError }) {
               <div className="mt-3"><label className="form-label" htmlFor="st-bt">Banner title</label><input id="st-bt" className="form-control" value={s.bannerTitle} onChange={set('bannerTitle')} /></div>
               <div className="mt-3"><label className="form-label" htmlFor="st-bx">Banner text</label><input id="st-bx" className="form-control" value={s.bannerText} onChange={set('bannerText')} /></div>
               <div className="mt-3">{sw('samplePrices', 'Reminder: prices are still samples')}</div>
+            </div></div>
+          </div>
+          <div className="col-12">
+            <div className="card border-0 shadow-sm"><div className="card-body">
+              <StoreBannerPhotos onAuthError={onAuthError} />
+              <hr className="my-4" />
+              <StoreBannerText onAuthError={onAuthError} />
             </div></div>
           </div>
           <div className="col-12">

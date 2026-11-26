@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react';
 import { useToast } from '../components/Toasts.jsx';
 import { money } from './storeUtils.jsx';
 
@@ -45,5 +46,38 @@ export function ShareCardButton({ p }) {
   return (
     <a className="pc-share" href={waShareUrl(p)} target="_blank" rel="noopener noreferrer"
       aria-label={`Share ${p.name}`} title="Share">Share{/* previous: <WaIcon s={17} /> */}</a>
+  );
+}
+
+/** Round share button for the top-right corner of the big product photo, with a small menu. */
+export function ShareCorner({ p }) {
+  const notify = useToast();
+  const [open, setOpen] = useState(false);
+  const box = useRef(null);
+  useEffect(() => {
+    if (!open) return undefined;
+    const close = (e) => { if (box.current && !box.current.contains(e.target)) setOpen(false); };
+    const esc = (e) => { if (e.key === 'Escape') setOpen(false); };
+    document.addEventListener('pointerdown', close);
+    document.addEventListener('keydown', esc);
+    return () => { document.removeEventListener('pointerdown', close); document.removeEventListener('keydown', esc); };
+  }, [open]);
+  if (!p) return null;
+  const copy = async () => {
+    setOpen(false);
+    try { await navigator.clipboard.writeText(productLink(p)); notify('Product link copied'); }
+    catch (e) { notify('Could not copy. Please copy the link from the address bar.', 'danger'); }
+  };
+  return (
+    <div className="pd-sharec" ref={box}>
+      <button type="button" className="pd-sharec-btn" aria-label="Share this product" aria-expanded={open} onClick={() => setOpen((x) => !x)}><ShareIcon s={19} /></button>
+      {open && (
+        <div className="pd-sharec-menu" role="menu">
+          <a role="menuitem" href={waShareUrl(p)} target="_blank" rel="noopener noreferrer" onClick={() => setOpen(false)}>Share on WhatsApp</a>
+          <button role="menuitem" type="button" onClick={copy}>Copy link</button>
+          {typeof navigator !== 'undefined' && navigator.share && <button role="menuitem" type="button" onClick={() => { setOpen(false); shareMore(p, notify); }}>More options…</button>}
+        </div>
+      )}
+    </div>
   );
 }

@@ -26,8 +26,11 @@ export const lineName = (i) => i.name + (i.color ? ` (${i.color})` : '');
 export const paras = (t) => String(t || '').split(/\n\s*\n|\n/).map((x) => x.trim()).filter(Boolean);
 export const fmtDate = (d) => { try { return new Date(d).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }); } catch (e) { return ''; } };
 
-export const PAY = { cod: 'Cash on delivery', upi: 'UPI on delivery', pickup: 'Pay at experience centre (pickup)' };
+// previous: export const PAY = { cod: 'Cash on delivery', upi: 'UPI on delivery', pickup: 'Pay at experience centre (pickup)' };
+// "online" (Razorpay) shows only when it is switched on in Admin → Payment settings
+export const PAY = { online: 'Pay online (UPI, cards, net banking)', cod: 'Cash on delivery', upi: 'UPI on delivery', pickup: 'Pay at experience centre (pickup)' };
 export const PAY_NOTE = {
+  online: 'Pay securely now with Razorpay: UPI apps, debit/credit cards, net banking or wallets.',
   cod: 'Pay in cash when your order arrives.',
   upi: 'Scan our UPI QR when your order arrives.',
   pickup: 'Collect from Suchitra or Nanakramguda. No delivery charge.'

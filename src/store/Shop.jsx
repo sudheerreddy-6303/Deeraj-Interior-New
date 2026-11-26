@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { api } from '../lib/api.js';
 import { useSite } from '../lib/site.jsx';
 import { useToast } from '../components/Toasts.jsx';
+import { applySeo, setJsonLd, SITE_URL } from '../lib/seo.jsx';
 import { ShareCardButton } from './ShareProduct.jsx';
 import { money, off, colorsOf, findColor, vStock, maxStock, imgs, keyOf, parseKey, ProductMedia, Stepper } from './storeUtils.jsx';
 import ProductModal from './ProductModal.jsx';
@@ -20,7 +21,7 @@ const SORTS = {
   featured: (a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0) || new Date(b.createdAt) - new Date(a.createdAt),
   low: (a, b) => a.price - b.price,
   high: (a, b) => b.price - a.price,
-  new: (a, b) => new Date(b.createdAt) - new Date(a.createdAt),
+  new: (a, b) => new Date(b.createdAt) - new Date(a.createdAt) || b.id - a.id, // newest at the top (same time → higher id first)
   off: (a, b) => off(b) - off(a)
 };
 
@@ -39,7 +40,8 @@ export default function Shop({ productId = null }) {
   // the category bar at the top of the page links to /store?cat=<code>
   useEffect(() => { setCat(new URLSearchParams(location.search).get('cat') || 'all'); }, [location.search]);
   const [q, setQ] = useState('');
-  const [sort, setSort] = useState('featured');
+  // previous default: 'featured' (featured products first, so a new product could land in the middle)
+  const [sort, setSort] = useState('new');
   const [cart, setCart] = useState(() => load('di-cart', {}));
   const [coupon, setCoupon] = useState(null);
   const [sel, setSel] = useState({});
@@ -112,7 +114,35 @@ export default function Shop({ productId = null }) {
   const s = settings || {};
   const open = openId != null ? byId[openId] : null;
   const page = productId ? byId[productId] : null;
-  useEffect(() => { if (page) document.title = `${page.name} | Deeraj Interiors`; }, [page]);
+  // previous: useEffect(() => { if (page) document.title = `${page.name} | Deeraj Interiors`; }, [page]);
+  // product page SEO: title, description, photo for sharing, and Product structured data (price, stock) for Google
+  useEffect(() => {
+    if (!page) return;
+    const photos = imgs(page);
+    const desc = String(page.desc || '').replace(/\s+/g, ' ').trim();
+    const description = (desc ? desc.slice(0, 150) : `${page.name} from Deeraj Interiors online store.`) + ` Price ${money(page.price)}. Pay online or cash on delivery.`;
+    applySeo({ title: `${page.name} – Buy Online at ${money(page.price)} | Deeraj Interiors`, description, path: `/store/product/${page.id}`, image: photos[0], type: 'product' });
+    setJsonLd('ld-product', {
+      '@context': 'https://schema.org', '@type': 'Product',
+      name: page.name, sku: String(page.id), description: desc || page.name,
+      image: photos.length ? photos : undefined,
+      category: catName[page.cat] || undefined,
+      brand: { '@type': 'Brand', name: 'Deeraj Interiors' },
+      offers: {
+        '@type': 'Offer', url: `${SITE_URL}/store/product/${page.id}`, priceCurrency: 'INR', price: String(page.price),
+        availability: maxStock(page) > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+        itemCondition: 'https://schema.org/NewCondition', seller: { '@type': 'Organization', name: 'Deeraj Interiors' }
+      }
+    });
+    setJsonLd('ld-breadcrumb', {
+      '@context': 'https://schema.org', '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
+        { '@type': 'ListItem', position: 2, name: 'Online Store', item: `${SITE_URL}/store` },
+        { '@type': 'ListItem', position: 3, name: page.name, item: `${SITE_URL}/store/product/${page.id}` }
+      ]
+    });
+  }, [page]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <section className="shop" id="store-shop">
@@ -127,10 +157,10 @@ export default function Shop({ productId = null }) {
             <input id="q" type="search" placeholder="Search mirrors, vases, tables…" autoComplete="off" value={q} onChange={(e) => setQ(e.target.value)} />
           </label>
           <select id="sort" aria-label="Sort products" value={sort} onChange={(e) => setSort(e.target.value)}>
+            <option value="new">Newest first</option>
             <option value="featured">Featured</option>
             <option value="low">Price: low to high</option>
             <option value="high">Price: high to low</option>
-            <option value="new">Newest</option>
             <option value="off">Biggest discount</option>
           </select>
           </>}
@@ -204,7 +234,7 @@ export default function Shop({ productId = null }) {
                       </span>
                     )}
                   </div>
-                  <h3><button type="button" onClick={() => openProduct(p.id)}>{p.name}</button></h3>
+                  <h3><Link to={`/store/product/${p.id}`}>{p.name}</Link>{/* previous: a button – a real link lets Google find every product page */}</h3>
                   <div className="price"><b>{money(p.price)}</b>{o > 0 && <s>{money(p.mrp)}</s>}</div>
                   {sk <= 0 ? <span className="sk out">Out of stock</span> : sk <= 3 ? <span className="sk low">Only {sk} left</span> : <span className="sk">In stock</span>}
                   {sk <= 0 ? <button type="button" className="add" disabled>Out of stock</button>

@@ -55,7 +55,7 @@ const POSTERS = [
 export default function Franchise() {
   const { img, wa, t, file } = useSite();
   const formUrl = t('franchise.formUrl'); // Google Form link (Admin → Website → Text & contact); the QR code is drawn from it
-  useEffect(() => { document.title = 'Franchise & Business Opportunities | Deeraj Interiors'; }, []);
+  // title set by lib/seo.jsx; previous: useEffect(() => { document.title = 'Franchise & Business Opportunities | Deeraj Interiors'; }, []);
   const toForm = (e) => { e.preventDefault(); e.stopPropagation(); setBig(null); document.getElementById('franchise-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
   const [big, setBig] = useState(null); // poster shown large (index) or null
 

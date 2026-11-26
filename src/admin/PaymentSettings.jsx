@@ -40,7 +40,8 @@ export default function PaymentSettings({ onAuthError }) {
               <label className="form-check-label" htmlFor="ps-on">Accept online payments with Razorpay</label>
             </div>
             {!r.configured && <p className="small text-secondary mt-2 mb-0">This switch turns on after the Razorpay keys are added.</p>}
-            <div className="alert alert-light border small mt-3 mb-0">The &quot;Pay online&quot; button at customer checkout is the next step: it gets connected once your Razorpay account and keys are ready. Payment history and refunds already work for every order today.</div>
+            {/* previous note: The "Pay online" button at customer checkout is the next step… */}
+            <div className="alert alert-light border small mt-3 mb-0">When this is on, customers see <b>&quot;Pay online (UPI, cards, net banking)&quot;</b> at checkout. Paid orders are marked paid automatically and appear in Payment history. An online order that is not paid within 30 minutes is cancelled and its stock goes back. Refunds of online payments go back to the customer through Razorpay.</div>
             <p className="small text-secondary mt-3 mb-0">Cash on delivery, UPI on delivery and pickup are set in <Link to="/admin/settings">Settings</Link>.</p>
           </div></div>
         </div>

@@ -168,6 +168,123 @@ export function PageImagesAdmin({ onAuthError }) {
   );
 }
 
+/* ---------------- Online Store banner photos (shown in Admin → Store settings) ---------------- */
+// Same photos as Page images → "Online Store page"; changing them here or there is the same thing.
+const STORE_BANNER_SLOTS = [
+  ['store.banner.1', 'Large photo (left)', '/img/franchise-decor-hd.jpg', 'Wide photo, about 1600 × 1000. The text sits on the left.'],
+  ['store.banner.2', 'Top-right photo', '/img/franchise-lounge-hd.jpg', 'About 1000 × 700. The text sits at the bottom.'],
+  ['store.banner.3', 'Bottom-right photo', '/img/franchise-sofa-hd.jpg', 'About 1000 × 700. The text sits at the bottom.']
+];
+export function StoreBannerPhotos({ onAuthError }) {
+  const { raw, save, upload, notify } = useSiteData(onAuthError);
+  const [busy, setBusy] = useState('');
+  const site = useMemo(() => (raw ? makeSite(raw) : null), [raw]);
+  if (!raw) return <div className="small text-secondary">Loading photos…</div>;
+  const own = raw.images || {};
+  const change = async (key, file, label) => {
+    if (!file) return;
+    if (!file.type.startsWith('image/')) { notify('Please choose a photo (JPG, PNG or WebP).', 'danger'); return; }
+    if (file.size > 10 * 1024 * 1024) { notify('The photo is larger than 10 MB.', 'danger'); return; } // previous: 5 MB
+    setBusy(key);
+    const u = await upload(file, `Store banner – ${label}`);
+    if (u) await save('images', { ...own, [key]: u }, `Store banner – ${label} changed`);
+    setBusy('');
+  };
+  const back = async (key, label) => { const n = { ...own }; delete n[key]; setBusy(key); await save('images', n, `Store banner – ${label}: original photo restored`); setBusy(''); };
+  return (
+    <div className="sbp">
+      <h3 className="h6 mb-1">Banner photos</h3>
+      <p className="small text-secondary mb-2">The three photos at the top of the Online Store page. JPG or WebP, up to 10 MB.</p>
+      <div className="sbp-grid">
+        {STORE_BANNER_SLOTS.map(([key, label, def, tip], i) => (
+          <div className={'sbp-item' + (i === 0 ? ' is-lg' : '')} key={key}>
+            <div className="sbp-ph">
+              <img src={site.img(key, def)} alt={label} />
+              {own[key] && <span className="badge text-bg-success">Changed</span>}
+              {busy === key && <span className="sa-busy"><span className="spinner-border spinner-border-sm" /></span>}
+            </div>
+            <b className="small d-block mt-1">{label}</b>
+            <small className="text-secondary d-block">{tip}</small>
+            <div className="d-flex gap-1 mt-1">
+              <label className={'btn btn-sm btn-outline-primary mb-0 flex-grow-1' + (busy ? ' disabled' : '')}>Change photo<input type="file" accept="image/*" hidden disabled={!!busy} onChange={(e) => { change(key, e.target.files[0], label); e.target.value = ''; }} /></label>
+              {own[key] && <button type="button" className="btn btn-sm btn-outline-secondary" disabled={!!busy} onClick={() => back(key, label)} title="Use the original photo">Reset</button>}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/* ---------------- Online Store banner text (shown in Admin → Settings) ---------------- */
+// Saved with the website texts. An empty box = the automatic text shown in grey.
+const SB_KEYS = ['store.b.showTag', 'store.b.tag', 'store.b.title', 'store.b.text', 'store.b.btn', 'store.b.cat',
+  'store.b.t2.cat', 'store.b.t2.title', 'store.b.t2.text', 'store.b.t2.btn', 'store.b.t3.cat', 'store.b.t3.title', 'store.b.t3.text', 'store.b.t3.btn'];
+export function StoreBannerText({ onAuthError }) {
+  const { raw, save } = useSiteData(onAuthError);
+  const [f, setF] = useState(null);
+  const [cats, setCats] = useState([]);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => { api('/categories').then((c) => setCats(Array.isArray(c) ? c : [])).catch(() => {}); }, []);
+  useEffect(() => { if (raw) setF(Object.fromEntries(SB_KEYS.map((k) => [k, (raw.texts || {})[k] || '']))); }, [raw]);
+  if (!f) return <div className="small text-secondary">Loading…</div>;
+  const set = (k) => (e) => setF((x) => ({ ...x, [k]: e.target.type === 'checkbox' ? (e.target.checked ? '' : 'no') : e.target.value }));
+  const doSave = async () => {
+    setBusy(true);
+    const next = { ...(raw.texts || {}) };
+    for (const k of SB_KEYS) { if (f[k].trim()) next[k] = f[k].trim(); else delete next[k]; }
+    await save('texts', next, 'Store banner text saved. The store updates within a minute.');
+    setBusy(false);
+  };
+  const clearAll = () => setF(Object.fromEntries(SB_KEYS.map((k) => [k, ''])));
+  const In = ({ k, label, ph, max = 120 }) => ( // called as a function so typing keeps focus
+    <div className="mb-2"><label className="form-label small mb-1" htmlFor={`sbt-${k}`}>{label}</label>
+      <input id={`sbt-${k}`} className="form-control form-control-sm" maxLength={max} value={f[k]} onChange={set(k)} placeholder={ph} /></div>
+  );
+  const Cat = ({ k, label, auto }) => ( // called as a function
+    <div className="mb-2"><label className="form-label small mb-1" htmlFor={`sbt-${k}`}>{label}</label>
+      <select id={`sbt-${k}`} className="form-select form-select-sm" value={f[k]} onChange={set(k)}>
+        <option value="">{auto}</option>
+        {cats.map((c) => <option key={c.code} value={c.code}>{c.name}</option>)}
+      </select></div>
+  );
+  return (
+    <div className="sbt">
+      <h3 className="h6 mb-1">Banner text</h3>
+      <p className="small text-secondary mb-3">Leave a box empty to use the automatic text (shown in grey). Prices and discounts in the automatic text come from your products.</p>
+      <div className="row g-3">
+        <div className="col-lg-6">
+          <div className="sbt-box">
+            <b className="small d-block mb-2">Large tile (left)</b>
+            <div className="form-check form-switch mb-2"><input id="sbt-showtag" className="form-check-input" type="checkbox" role="switch" checked={f['store.b.showTag'] !== 'no'} onChange={set('store.b.showTag')} /><label className="form-check-label small" htmlFor="sbt-showtag">Show the offer badge</label></div>
+            {In({ k: 'store.b.tag', label: 'Offer badge', ph: 'Automatic: Up to 25% off', max: 40 })}
+            {In({ k: 'store.b.title', label: 'Heading', ph: 'Décor that completes your home', max: 80 })}
+            {In({ k: 'store.b.text', label: 'Line under the heading', ph: 'Designer-picked pieces, delivered across Hyderabad.', max: 160 })}
+            {In({ k: 'store.b.btn', label: 'Button', ph: 'Shop now', max: 30 })}
+            {Cat({ k: 'store.b.cat', label: 'Button opens', auto: 'All products' })}
+          </div>
+        </div>
+        {[['t2', 'Top-right tile'], ['t3', 'Bottom-right tile']].map(([k, name], i) => (
+          <div className="col-md-6 col-lg-3" key={k}>
+            <div className="sbt-box">
+              <b className="small d-block mb-2">{name}</b>
+              {Cat({ k: `store.b.${k}.cat`, label: 'Category it opens', auto: `Automatic (${i === 0 ? 'first' : 'second'} category)` })}
+              {In({ k: `store.b.${k}.title`, label: 'Title', ph: 'Automatic: category name', max: 40 })}
+              {In({ k: `store.b.${k}.text`, label: 'Line under the title', ph: 'Automatic: Up to 24% off · from ₹2,499', max: 80 })}
+              {In({ k: `store.b.${k}.btn`, label: 'Link text', ph: 'Shop now', max: 30 })}
+            </div>
+          </div>
+        ))}
+      </div>
+      <div className="d-flex flex-wrap gap-2 justify-content-end mt-3">
+        <button type="button" className="btn btn-sm btn-outline-secondary" onClick={clearAll} disabled={busy}>Clear all (automatic text)</button>
+        <a className="btn btn-sm btn-outline-primary" href="/store" target="_blank" rel="noopener noreferrer">View store</a>
+        <button type="button" className="btn btn-sm btn-primary" onClick={doSave} disabled={busy}>{busy ? 'Saving…' : 'Save banner text'}</button>
+      </div>
+    </div>
+  );
+}
+
 /* ---------------- Text & contact ---------------- */
 const FIELDS = [
   ['Home page – top section', [

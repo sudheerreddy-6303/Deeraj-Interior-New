@@ -72,7 +72,7 @@ export default function ProductForm({ product, show, cats, onHide, onSaved, onCa
           <div className="row g-4">
             <div className="col-lg-5">
               <h2 className="h6">Photos &amp; video</h2>
-              <p className="small text-secondary">Add 4 photos (the first is the main photo) and 1 short video (MP4/WebM, up to 20 MB).</p>
+              <p className="small text-secondary">Add 4 photos (the first is the main photo) and 1 short video (MP4/WebM, up to 60 MB). Photos up to 10 MB each.</p>
               <div className="row g-2">
                 {[0, 1, 2, 3].map((i) => {
                   const u = f.images[i];
