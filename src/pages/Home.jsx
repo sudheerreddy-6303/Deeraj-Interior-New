@@ -3,7 +3,7 @@ import { useSite } from '../lib/site.jsx';
 import usePage from '../lib/usePage.js';
 import { HeroForm } from '../components/Forms.jsx';
 import HeroShowcase from '../components/HeroShowcase.jsx';
-import { HomeStore } from '../components/HomeSections.jsx'; // HomeExplore, HomeFranchise are hidden on request
+import { HomeStore, HomeFranchiseScan } from '../components/HomeSections.jsx'; // HomeExplore, HomeFranchise are hidden on request
 import Testimonials from '../components/Testimonials.jsx';
 
 // Home page. Content and layout come from the Deeraj Interiors design; 3D stages and
@@ -404,6 +404,7 @@ export default function Home() {
         </div>
       </section>
       {/* hidden on request: <HomeFranchise /> */}
+      <HomeFranchiseScan />{/* franchise short info + QR code */}
       {HOME_V2 && <CtaV2 img={img} wa={wa} t={t} />}
       <section className="section" style={{ paddingTop: "0" }}>
         <div className="wrap">

@@ -1829,3 +1829,29 @@ body { background: var(--bg); }
 .pc-body h3 a:hover { color: var(--brand-text); }
 .pc-body h3 a:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
 .sb-tile h1.sb-big { margin: 0; color: #fff; font-weight: 800; }
+
+/* ===== Home: franchise short info + QR ===== */
+.hfr { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.3fr) auto; gap: clamp(24px, 3.5vw, 48px); align-items: center; padding: clamp(18px, 2.5vw, 28px); border-radius: 28px; background: linear-gradient(135deg, #fff7f1 0%, #f3f5f8 100%); border: 1px solid var(--line); }
+.hfr-img { border-radius: 20px; overflow: hidden; aspect-ratio: 4 / 4.2; background: #e8ecf1; }
+.hfr-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.hfr-txt .h2 { margin-top: 6px; }
+.hfr-txt .lead { margin-top: 10px; }
+.hfr-pts { list-style: none; margin: 20px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.hfr-pts li { display: flex; flex-direction: column; padding: 12px 14px; border-radius: 14px; background: #fff; border: 1px solid var(--line); }
+.hfr-pts b { font-size: 18px; font-weight: 800; color: var(--ink); }
+.hfr-pts span { font-size: 13.5px; color: var(--muted); }
+.hfr-btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+.hfr-note { display: block; margin-top: 10px; font-size: 12.5px; color: var(--muted); }
+.hfr-qr { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 20px; border-radius: 22px; background: var(--walnut); color: #fff; text-align: center; }
+.hfr-qr b { font-size: 18px; font-weight: 800; }
+.hfr-qr small { font-size: 13px; color: rgba(255, 255, 255, .8); }
+.hfr-code { padding: 12px; border-radius: 16px; background: #fff; line-height: 0; }
+@media (max-width: 1199.98px) {
+  .hfr { grid-template-columns: minmax(0, 1fr) auto; }
+  .hfr-img { display: none; }
+}
+@media (max-width: 767.98px) {
+  .hfr { grid-template-columns: minmax(0, 1fr); }
+  .hfr-qr { flex-direction: row; justify-content: center; flex-wrap: wrap; }
+  .hfr-qr b { flex-basis: 100%; }
+}

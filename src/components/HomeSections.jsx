@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../lib/api.js';
 import { useSite } from '../lib/site.jsx';
+import { QRCodeSVG } from 'qrcode.react';
 import { money, off, maxStock, ProductMedia } from '../store/storeUtils.jsx';
 
 // Home page sections that point to every part of the website (one tile per menu item),
@@ -136,6 +137,52 @@ export function HomeFranchise() {
             <span className="btn btn-primary">Explore the franchise →</span>
           </span>
         </Link>
+      </div>
+    </section>
+  );
+}
+
+/** Franchise: short info + QR code to the franchise interest form (link in Admin → Text & contact). */
+export function HomeFranchiseScan() {
+  const { img, t, file } = useSite();
+  const formUrl = t('franchise.formUrl');
+  const points = [
+    ['~₹30 Lakh', 'approx. investment'],
+    ['1,000–2,500', 'sq.ft store'],
+    ['5', 'revenue streams'],
+    ['Factory-backed', 'supply & national branding']
+  ];
+  return (
+    <section className="section hfr-sec" id="home-franchise">
+      <div className="wrap">
+        <div className="hfr">
+          <div className="hfr-img">
+            <img src={img('home.franchise', '/img/franchise-store-hd.jpg')} alt="Deeraj Interiors franchise store" loading="lazy" />
+          </div>
+          <div className="hfr-txt">
+            <p className="eyebrow">Franchise opportunity</p>
+            <h2 className="h2">Start your own Deeraj Interiors business</h2>
+            <p className="lead">Open a Deeraj Interiors store in your city with our designs, factory supply from Medchal, training and marketing support.</p>
+            <ul className="hfr-pts">
+              {points.map(([b, s]) => <li key={s}><b>{b}</b><span>{s}</span></li>)}
+            </ul>
+            <div className="hfr-btns">
+              <Link className="btn btn-primary" to="/franchise">Explore the franchise</Link>
+              {formUrl && <a className="btn btn-outline" href={formUrl} target="_blank" rel="noopener noreferrer">Open interest form</a>}
+            </div>
+            <small className="hfr-note">Investment varies by location and store format.</small>
+          </div>
+          {formUrl && (
+            <div className="hfr-qr">
+              <b>Scan to apply</b>
+              <div className="hfr-code">
+                <QRCodeSVG value={formUrl} size={176} level="M" includeMargin={false} fgColor="#0f1822"
+                  imageSettings={{ src: file('/logo-mark.png'), height: 34, width: 34, excavate: true }} />
+              </div>
+              <small>Franchise interest form</small>
+            </div>
+          )}
+        </div>
       </div>
     </section>
   );
