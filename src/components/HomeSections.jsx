@@ -33,7 +33,8 @@ const ABOUT = {
   gallery: ['Real photos of finished Deeraj homes: bedrooms, living rooms, kitchens and wardrobes, plus stories from our customers.', ['Bedrooms', 'Living rooms', 'Our customers']],
   '3d': ['Spin our designs in live 3D, try shutter, countertop and handle finishes, then send your choice to us for a quote.', ['5 kitchen layouts', '3 bedrooms', 'Wardrobes & TV units']],
   franchise: ['Start your own Deeraj Interiors business with factory-backed supply, marketing support and national branding.', ['~₹30 Lakh investment', '1,000–2,500 sq.ft store', '5 revenue streams']],
-  store: ['Wall art, mirrors, sculptures, tables and lighting for your home. Order online in a minute and pay on delivery.', ['Pay on delivery', 'Spin pieces in 3D', 'Track your order']],
+  // previous: 'Order online in a minute and pay on delivery.' / 'Pay on delivery' (cash on delivery is switched off)
+  store: ['Wall art, mirrors, sculptures, tables and lighting for your home. Order online in a minute and pay securely.', ['Secure online payment', 'Spin pieces in 3D', 'Track your order']],
   contact: ['Visit our experience centres at Suchitra-Kompally and Nanakramguda or our factory in Medchal, or call and WhatsApp us anytime.', ['2 experience centres', 'Factory visits', 'WhatsApp support']]
 };
 
@@ -92,7 +93,7 @@ export function HomeStore() {
           <div>
             <p className="eyebrow">Online store</p>
             <h2 className="h2">{'Finishing touches, '}<span className="hl">ready to use</span></h2>
-            <p className="lead">Wall art, mirrors, sculptures, tables and lighting. Order online, pay on delivery.</p>
+            <p className="lead">Wall art, mirrors, sculptures, tables and lighting. Order online, pay securely.</p>{/* previous: Order online, pay on delivery. */}
           </div>
           <Link className="btn btn-outline" to="/store">Visit the store</Link>
         </div>

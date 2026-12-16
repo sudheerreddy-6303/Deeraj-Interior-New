@@ -3,6 +3,9 @@ import { useSite } from '../lib/site.jsx';
 import usePage from '../lib/usePage.js';
 import { HeroForm } from '../components/Forms.jsx';
 import HeroShowcase from '../components/HeroShowcase.jsx';
+import HeroV2 from '../components/HeroV2.jsx';
+import { HeroShopStrip } from '../components/HeroShop.jsx';
+import { useLocation } from 'react-router-dom';
 import { HomeStore, HomeFranchiseScan } from '../components/HomeSections.jsx'; // HomeExplore, HomeFranchise are hidden on request
 import Testimonials from '../components/Testimonials.jsx';
 
@@ -16,6 +19,14 @@ const splitLoc = (name) => {
 
 // Professional home layout (Nov 2026). Set to false to go back to the previous home page exactly.
 const HOME_V2 = true;
+
+// Top section: 'A'–'H' (components/HeroV2.jsx and HeroMore.jsx); '' = the previous full-screen slider.
+// Preview: /?hero=A … /?hero=H, /?hero=old
+const HERO_STYLE = 'H'; // Dec 2026: warm full-width photo (earlier tries: 'A'–'G'; '' = the previous full-screen slider)
+// Online store products in the top section: 'rail' | 'card' | 'strip' ('' = none). Preview: /?shop=rail, /?shop=card, /?shop=strip
+const HERO_SHOP = 'strip'; // chosen Dec 2026 (previous: '' = none)
+// Lower "Finishing touches, ready to use" store section — hidden on request (duplicate of the shop strip). true = show again
+const SHOW_HOME_STORE = false;
 
 const Ic = ({ d }) => (
   <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">{d}</svg>
@@ -106,10 +117,15 @@ function CtaV2({ img, wa, t }) {
 
 export default function Home() {
   const ref = usePage('home');
+  const heroQ = new URLSearchParams(useLocation().search).get('hero');
+  const shopQ = new URLSearchParams(useLocation().search).get('shop');
+  const heroShop = shopQ === 'none' ? '' : (['rail', 'card', 'strip'].includes(shopQ) ? shopQ : HERO_SHOP);
+  const hero = heroQ === 'old' ? '' : (heroQ && ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'].includes(heroQ.toUpperCase()) ? heroQ.toUpperCase() : HERO_STYLE);
   const { img, locations, hasLocations, wa, t } = useSite(); // photos from the database (Admin → Website → Page images)
   return (
     <div ref={ref} className={'page' + (HOME_V2 ? ' home-v2' : '')} id="p-home" data-page="home">
-      <HeroShowcase />
+      {hero ? <HeroV2 design={hero} shop={heroShop} /> : <HeroShowcase />}
+      {heroShop === 'strip' && <HeroShopStrip />}
       <section className="hs-formwrap">
         <div className="wrap">
           <HeroForm layout="bar" />
@@ -180,7 +196,7 @@ export default function Home() {
       </section>
       )}
       {/* hidden on request: <HomeExplore /> */}
-      <HomeStore />
+      {SHOW_HOME_STORE && <HomeStore />}{/* hidden: same products as the "Shop our online store" strip at the top */}
       <section className="section band">
         <div className="wrap">
           <div className="sec-head">

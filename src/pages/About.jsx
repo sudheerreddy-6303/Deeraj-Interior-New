@@ -1,6 +1,10 @@
+import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
+import { releaseStage } from '../three/engine.js';
 import { useSite } from '../lib/site.jsx';
 import usePage from '../lib/usePage.js';
+import PageVideo, { hasVideo } from '../components/PageVideo.jsx';
+import VideoCard from '../components/VideoCard.jsx';
 import { OfficeSection, ProcessSection, TurnkeySection, RenovationSection } from './Services.jsx';
 
 // About page. Content and layout come from the Deeraj Interiors design; 3D stages and
@@ -11,14 +15,32 @@ const splitLoc = (name) => {
   return m ? [m[1], m[2]] : [name, ''];
 };
 
+// Mr. Seshagiri Raju card in the leadership section (set false to hide the whole card)
+const SHOW_CEO = true; // card shown again; only the "CEO & Co-Founder" title is hidden
+
 export default function About() {
   const ref = usePage('about');
-  const { img, wa, locations } = useSite(); // photos from the database (Admin → Website → Page images)
+  const { img, wa, locations, t } = useSite(); // photos from the database (Admin → Website → Page images)
+  // two videos side by side in the top section (Admin → Website → About videos); none added = the live 3D wardrobe as before
+  // previous: const heroVideos = [t('about.video.1'), t('about.video.2')].filter(hasVideo);
+  const VID_DEFAULTS = [
+    { caption: 'About Deeraj Interiors — Precision Design Experts', tag: '', poster: '/img/living-1.jpg' },
+    { caption: 'Live 3D — built panel by panel', tag: 'yes', poster: '/img/kitchen-2.jpg' }
+  ];
+  const heroVideos = [1, 2].map((n, i) => {
+    const cap = t(`about.video.${n}.caption`);
+    const tag = t(`about.video.${n}.tag`);
+    return { n, value: t(`about.video.${n}`), caption: cap === '-' ? '' : cap || VID_DEFAULTS[i].caption, tag: (tag || VID_DEFAULTS[i].tag) === 'yes', poster: img(`about.video.${n}.poster`, VID_DEFAULTS[i].poster) };
+  }).filter((x) => hasVideo(x.value));
+  const cardRefs = [useRef(null), useRef(null)];
+  const playOnly = (i) => cardRefs.forEach((r, k) => { if (k !== i && r.current) r.current.pause(); }); // one video with sound at a time
+  const playNext = (i) => { const j = (i + 1) % heroVideos.length; playOnly(j); if (cardRefs[j].current) cardRefs[j].current.play(); };
+  useEffect(() => { if (heroVideos.length) releaseStage('st-about'); }, [heroVideos.length]); // stop the 3D wardrobe when videos are shown
   return (
     <div ref={ref} className="page" id="p-about" data-page="about">
       <section className="ab2-hero">
         <div className="wrap">
-          <div className="ab2-hero-grid">
+          <div className={'ab2-hero-grid' + (heroVideos.length ? ' has-vcards' : '')}>
             <div className="rise">
               <span className="crumbs">
                 <Link to="/">Home</Link>
@@ -32,13 +54,23 @@ export default function About() {
                 <Link className="btn btn-ghost" to="/about#about-team">Meet the team</Link>
               </div>
             </div>
-            <div className="stage" id="st-about">
-              <div className="s-load">Loading 3D wardrobe…</div>
-              <div className="s-hint">
-                <span className="live" />
-                Live 3D · built panel by panel
+            {heroVideos.length ? (
+              <div key="hero-videos" className={'ab2-vcards n-' + heroVideos.length}>
+                {/* previous (silent looping videos): {heroVideos.map((v, i) => <div className="ab2-vid" key={i}><PageVideo value={v} title={`Deeraj Interiors video ${i + 1}`} /></div>)} */}
+                {heroVideos.map((v, i) => (
+                  <VideoCard key={v.n} ref={cardRefs[i]} value={v.value} title={v.caption || `Deeraj Interiors video ${v.n}`} caption={v.caption} tag={v.tag} poster={v.poster}
+                    onPlay={() => playOnly(i)} onNext={heroVideos.length > 1 ? () => playNext(i) : undefined} />
+                ))}
               </div>
-            </div>
+            ) : (
+              <div key="hero-3d" className="stage" id="st-about">
+                <div className="s-load">Loading 3D wardrobe…</div>
+                <div className="s-hint">
+                  <span className="live" />
+                  Live 3D · built panel by panel
+                </div>
+              </div>
+            )}
           </div>
           <div className="ab2-stats">
             <div>
@@ -170,13 +202,16 @@ export default function About() {
                   <small>Director – Operations | Sales | Execution</small>
                 </span>
               </button>
+              {SHOW_CEO && (
               <button type="button" role="tab" id="lt-3" aria-selected="false" aria-controls="lp-3" tabIndex="-1">
                 <img src={img('about.5', '/img/team-seshagiri.jpg')} alt="" />
                 <span>
                   <b>Mr. Seshagiri Raju</b>
-                  <small>{"CEO & Co-Founder"}</small>
+                  {/* <small>{"CEO & Co-Founder"}</small> */}
+                  <small>Co-Founder</small>
                 </span>
               </button>
+              )}
             </div>
             <div className="ab2-panels">
               <article className="ab2-panel" role="tabpanel" id="lp-1" aria-labelledby="lt-1" tabIndex="0">
@@ -203,18 +238,21 @@ export default function About() {
                   </p>
                 </div>
               </article>
+              {SHOW_CEO && (
               <article className="ab2-panel" role="tabpanel" id="lp-3" aria-labelledby="lt-3" tabIndex="0" hidden>
                 <div className="ab2-photo">
-                  <img src={img('about.7', '/img/team-seshagiri.jpg')} alt="Mr. Seshagiri Raju, CEO and Co-Founder of Deeraj Interiors" />
+                  <img src={img('about.7', '/img/team-seshagiri.jpg')} alt="Mr. Seshagiri Raju, Co-Founder of Deeraj Interiors" />
                 </div>
                 <div className="ab2-ptext">
-                  <span className="role">{"CEO & Co-Founder"}</span>
+                  {/* <span className="role">{"CEO & Co-Founder"}</span> */}
+                  <span className="role">Co-Founder</span>
                   <h3>Mr. Seshagiri Raju</h3>
                   <p>
                     Mr. Seshagiri Raju plays a pivotal role in the organizational evolution of the company. His contributions span the critical pillars of strategic planning and sales development, creating a roadmap for sustainable business growth. He works at the intersection of market analysis and business development, ensuring that every expansion effort is backed by data and strategic logic. His leadership in sales development has been instrumental in broadening the brand’s reach and establishing a strong, resilient market presence.
                   </p>
                 </div>
               </article>
+              )}
             </div>
           </div>
         </div>

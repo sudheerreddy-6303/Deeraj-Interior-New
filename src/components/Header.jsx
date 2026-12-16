@@ -192,7 +192,9 @@ export default function Header() {
             ))}
           </nav>
           <div className="nav-cta">
+            {/* hidden on request (the floating "Free consultation" button is on every page):
             <Link className="btn btn-primary" to="/contact"><span className="cta-long">Book free consultation</span><span className="cta-short">Free consultation</span></Link>
+            */}
             <button className="burger" type="button" aria-label="Open menu" aria-expanded={open} onClick={() => setOpen(true)}>
               <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
             </button>

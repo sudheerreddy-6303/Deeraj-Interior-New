@@ -28,7 +28,7 @@ const PAGES = {
     'Start your own Deeraj Interiors franchise with factory-backed supply, marketing support and branding. Investment details and how to apply.', '/img/franchise-store-hd.jpg'],
   '/partner': ['Partner With Us | Deeraj Interiors', 'Partner with Deeraj Interiors: franchise and B2B collaboration opportunities.'],
   '/store': ['Online Home Décor Store – Wall Art, Mirrors, Furniture | Deeraj Interiors',
-    'Shop wall art, mirrors, sculptures, tableware and furniture online. Pay online or cash on delivery, free delivery across Hyderabad on bigger orders.', '/img/franchise-decor-hd.jpg'],
+    'Shop wall art, mirrors, sculptures, tableware and furniture online. Secure online payment, free delivery across Hyderabad on bigger orders.', '/img/franchise-decor-hd.jpg'],
   '/contact': ['Contact Us – Experience Centres in Kompally & Hitech City | Deeraj Interiors',
     'Call, WhatsApp or visit Deeraj Interiors at Suchitra-Kompally, Nanakramguda-Hitech City or our Medchal factory. Book a free consultation.']
 };

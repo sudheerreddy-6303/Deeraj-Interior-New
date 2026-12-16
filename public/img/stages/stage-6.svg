@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" role="img" aria-label="CNC routing"><defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef2f6"/><stop offset="1" stop-color="#dfe6ee"/></linearGradient>
+<linearGradient id="wood" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e7c9a2"/><stop offset="1" stop-color="#c99a66"/></linearGradient>
+<linearGradient id="lam" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f6efe6"/><stop offset="1" stop-color="#e9dccb"/></linearGradient>
+<linearGradient id="metal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b4f67"/><stop offset="1" stop-color="#18283b"/></linearGradient></defs>
+<rect width="800" height="500" fill="url(#bg)"/><rect y="400" width="800" height="100" fill="#cfd8e3"/><rect y="400" width="800" height="3" fill="#b8c4d2"/>
+<rect x="100" y="230" width="600" height="110" rx="6" fill="url(#wood)" stroke="#a87a4a"/>
+<path d="M150 285c50-40 100 40 150 0s100 40 150 0 100 40 150 0" stroke="#7c5532" stroke-width="7" fill="none"/>
+<path d="M150 260h500M150 310h500" stroke="#7c5532" stroke-width="3" stroke-dasharray="14 10"/>
+<rect x="80" y="340" width="640" height="26" rx="4" fill="#18283b"/><rect x="110" y="366" width="30" height="34" fill="#18283b"/><rect x="660" y="366" width="30" height="34" fill="#18283b"/>
+<rect x="70" y="80" width="40" height="260" fill="url(#metal)"/><rect x="690" y="80" width="40" height="260" fill="url(#metal)"/><rect x="70" y="70" width="660" height="40" rx="6" fill="url(#metal)"/>
+<rect x="420" y="110" width="70" height="80" rx="8" fill="#c2410c"/><rect x="445" y="190" width="20" height="30" fill="#94a3b8"/><path d="M448 220h14l-7 14z" fill="#18283b"/>
+<g fill="#fdba74"><circle cx="470" cy="225" r="3"/><circle cx="482" cy="218" r="3"/><circle cx="494" cy="211" r="3"/><circle cx="506" cy="204" r="3"/></g></svg>

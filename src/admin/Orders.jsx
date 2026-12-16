@@ -3,6 +3,7 @@ import { api } from '../lib/api.js';
 import { useToast } from '../components/Toasts.jsx';
 import useConfirm from '../components/Confirm.jsx';
 import { money, lineName, fmtDate, PAY, STATUS } from '../store/storeUtils.jsx';
+import { media } from '../lib/site.jsx';
 
 const TONE = { placed: 'warning', confirmed: 'info', shipped: 'primary', delivered: 'success', cancelled: 'secondary' };
 
@@ -11,9 +12,13 @@ export default function Orders({ onAuthError }) {
   const [confirm, confirmEl] = useConfirm();
   const [all, setAll] = useState(null);
   const [filter, setFilter] = useState('all');
+  // unpaid online orders are hidden unless this is switched on
+  const [showUnpaid, setShowUnpaid] = useState(false);
   const fail = (e) => { if (!onAuthError(e)) notify(e.message, 'danger'); };
-  const load = () => api('/admin/orders', { auth: true }).then(setAll).catch(fail);
-  useEffect(() => { load(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  // previous: api('/admin/orders', ...) – showed online orders even when the payment was not completed
+  const load = (unpaid = showUnpaid) => api(`/admin/orders${unpaid ? '?unpaid=1' : ''}`, { auth: true }).then(setAll).catch(fail);
+  useEffect(() => { load(); }, [showUnpaid]); // eslint-disable-line react-hooks/exhaustive-deps
+  const payLabel = (o) => (o.payment === 'online' ? (o.paymentStatus === 'paid' ? 'Paid online (Razorpay)' : o.paymentStatus === 'refunded' ? 'Paid online · refunded' : 'Online payment NOT completed') : PAY[o.payment]);
 
   const setStatus = async (o, status) => {
     if (status === 'cancelled' && !(await confirm({ title: `Cancel order ${o.code}?`, body: 'Items go back into stock. A cancelled order cannot be reopened.', ok: 'Cancel order', danger: true }))) return;
@@ -31,7 +36,13 @@ export default function Orders({ onAuthError }) {
     <>
       <div className="d-flex flex-wrap gap-2 align-items-center justify-content-between mb-3">
         <h1 className="h3 mb-0">Orders</h1>
-        <button type="button" className="btn btn-outline-secondary btn-sm" onClick={() => { load(); notify('Orders refreshed', 'info'); }}>Refresh</button>
+        <div className="d-flex flex-wrap align-items-center gap-3">
+          <div className="form-check form-switch m-0">
+            <input id="ord-unpaid" className="form-check-input" type="checkbox" role="switch" checked={showUnpaid} onChange={(e) => setShowUnpaid(e.target.checked)} />
+            <label className="form-check-label small" htmlFor="ord-unpaid">Show unpaid online orders</label>
+          </div>
+          <button type="button" className="btn btn-outline-secondary btn-sm" onClick={() => { load(); notify('Orders refreshed', 'info'); }}>Refresh</button>
+        </div>
       </div>
       <div className="d-flex flex-wrap gap-2 mb-3" role="group" aria-label="Filter orders">
         {[['all', 'All']].concat(Object.entries(STATUS)).map(([k, l]) => (
@@ -41,6 +52,7 @@ export default function Orders({ onAuthError }) {
         ))}
       </div>
 
+      <p className="small text-secondary mb-3">Online orders appear here only after the customer has paid. Unpaid online orders are cancelled automatically after 30 minutes.</p>
       {!all ? <div className="text-center py-5"><span className="spinner-border text-primary" role="status" /></div>
         : !list.length ? <div className="card border-0 shadow-sm"><div className="card-body text-center text-secondary py-5">No orders here yet. New orders appear the moment customers place them.</div></div>
           : (
@@ -52,7 +64,7 @@ export default function Orders({ onAuthError }) {
                       <div className="d-flex justify-content-between gap-2 flex-wrap">
                         <div>
                           <b>{o.code} · {o.customer.name}</b>
-                          <div className="small text-secondary">{fmtDate(o.createdAt)} · {PAY[o.payment]}</div>
+                          <div className="small text-secondary">{fmtDate(o.createdAt)} · <span className={o.payment === 'online' && o.paymentStatus !== 'paid' ? 'text-danger fw-semibold' : o.payment === 'online' ? 'text-success fw-semibold' : ''}>{payLabel(o)}</span>{/* previous: {PAY[o.payment]} */}</div>
                         </div>
                         <div className="d-flex align-items-center gap-2">
                           <span className={`badge text-bg-${TONE[o.status]}`}>{STATUS[o.status]}</span>
@@ -67,7 +79,14 @@ export default function Orders({ onAuthError }) {
                         {o.customer.address}, {o.customer.city} {o.customer.pincode}
                       </p>
                       <ul className="list-group list-group-flush small">
-                        {o.items.map((i, k) => <li key={k} className="list-group-item px-0 d-flex justify-content-between"><span>{lineName(i)} × {i.qty}</span><b>{money(i.price * i.qty)}</b></li>)}
+                        {/* previous: name × qty only. Now with the item's photo */}
+                        {o.items.map((i, k) => (
+                          <li key={k} className="list-group-item px-0 d-flex align-items-center gap-3 ord-item">
+                            <span className="ord-thumb">{i.image ? <a href={media(i.image)} target="_blank" rel="noreferrer" title="Open photo"><img src={media(i.image)} alt={i.name} loading="lazy" /></a> : <span aria-hidden="true">🛋</span>}</span>
+                            <span className="flex-grow-1">{lineName(i)}<small className="d-block text-secondary">{i.qty} × {money(i.price)}</small></span>
+                            <b>{money(i.price * i.qty)}</b>
+                          </li>
+                        ))}
                         {o.discount > 0 && <li className="list-group-item px-0 d-flex justify-content-between"><span>Coupon {o.coupon}</span><b>−{money(o.discount)}</b></li>}
                         <li className="list-group-item px-0 d-flex justify-content-between"><span>Delivery</span><b>{o.delivery ? money(o.delivery) : 'Free'}</b></li>
                         <li className="list-group-item px-0 d-flex justify-content-between"><b>Total</b><b>{money(o.total)}</b></li>

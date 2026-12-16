@@ -120,7 +120,7 @@ export default function Shop({ productId = null }) {
     if (!page) return;
     const photos = imgs(page);
     const desc = String(page.desc || '').replace(/\s+/g, ' ').trim();
-    const description = (desc ? desc.slice(0, 150) : `${page.name} from Deeraj Interiors online store.`) + ` Price ${money(page.price)}. Pay online or cash on delivery.`;
+    const description = (desc ? desc.slice(0, 150) : `${page.name} from Deeraj Interiors online store.`) + ` Price ${money(page.price)}. Secure online payment.`; // previous text ended: Pay online or cash on delivery.
     applySeo({ title: `${page.name} – Buy Online at ${money(page.price)} | Deeraj Interiors`, description, path: `/store/product/${page.id}`, image: photos[0], type: 'product' });
     setJsonLd('ld-product', {
       '@context': 'https://schema.org', '@type': 'Product',

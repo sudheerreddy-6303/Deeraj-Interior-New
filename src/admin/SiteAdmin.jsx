@@ -398,3 +398,206 @@ export function SiteTextAdmin({ onAuthError }) {
     </>
   );
 }
+
+/* ---------------- Commercial Projects – sector videos (Admin → Website → Commercial videos) ---------------- */
+// One video per sector card on the Commercial Projects page. Upload an MP4/WebM (up to 60 MB; plays muted
+// on a loop) or paste a YouTube / Google Drive link (plays when the visitor taps it). Saved with the website texts.
+const CP_SECTORS = ['Hospitals & Clinics', 'Colleges & Universities', 'Schools', 'Corporate Offices', 'Retail & Showrooms', 'Restaurants & Cafés', 'Hotels & Guest Houses', 'Banks & Institutions'];
+export function CommercialVideosAdmin({ onAuthError }) {
+  const { raw, save, upload, notify } = useSiteData(onAuthError);
+  const [busy, setBusy] = useState('');
+  const [links, setLinks] = useState({});
+  if (!raw) return <Spinner />;
+  const texts = raw.texts || {};
+  const key = (i) => `commercial.video.${i + 1}`;
+  const put = async (i, value, msg) => {
+    const next = { ...texts };
+    if (value) next[key(i)] = value; else delete next[key(i)];
+    setBusy(key(i));
+    const ok = await save('texts', next, msg);
+    if (ok) setLinks((l) => ({ ...l, [i]: '' }));
+    setBusy('');
+  };
+  const pick = async (i, file) => {
+    if (!file) return;
+    if (!/^video\/(mp4|webm)$/.test(file.type)) { notify('Please choose an MP4 or WebM video.', 'danger'); return; }
+    if (file.size > 60 * 1024 * 1024) { notify('The video is larger than 60 MB. Compress it or use a YouTube link.', 'danger'); return; }
+    setBusy(key(i));
+    const u = await upload(file, `${CP_SECTORS[i]} video`);
+    setBusy('');
+    if (u) await put(i, u, `${CP_SECTORS[i]} video added to the website`);
+  };
+  const addLink = (i) => {
+    const v = (links[i] || '').trim();
+    if (!/^https:\/\/(www\.)?(youtube\.com|youtu\.be|m\.youtube\.com|drive\.google\.com)\//i.test(v)) { notify('Paste a YouTube or Google Drive video link (starting with https://).', 'danger'); return; }
+    put(i, v, `${CP_SECTORS[i]} video link saved`);
+  };
+  const kind = (v) => (!v ? '' : /^\/uploads\/|\/uploads\//.test(v) ? 'Uploaded video' : /youtu/.test(v) ? 'YouTube link' : /drive\.google/.test(v) ? 'Google Drive link' : 'Video link');
+  return (
+    <>
+      <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+        <div>
+          <h1 className="h3 mb-1">Commercial videos</h1>
+          <p className="small text-secondary mb-0">A video for each sector card on the Commercial Projects page · {CP_SECTORS.filter((_, i) => texts[key(i)]).length} of {CP_SECTORS.length} added</p>
+        </div>
+        <a className="btn btn-outline-primary" href="/commercial-projects#commercial-sectors" target="_blank" rel="noopener noreferrer">View page</a>
+      </div>
+      <p className="small text-secondary mb-4">Upload an MP4 or WebM file (up to 60 MB, it plays silently on a loop) or paste a YouTube or Google Drive link (it plays when the visitor taps it). Without a video, the card shows its photo from Page images → "Commercial Projects page".</p>
+      <div className="row g-3">
+        {CP_SECTORS.map((name, i) => {
+          const v = texts[key(i)] || '';
+          const isBusy = busy === key(i);
+          return (
+            <div className="col-md-6 col-xl-4" key={name}>
+              <div className="card border-0 shadow-sm h-100">
+                <div className="card-body">
+                  <div className="d-flex align-items-center justify-content-between mb-2">
+                    <b>{name}</b>
+                    {v ? <span className="badge text-bg-success">{kind(v)}</span> : <span className="badge text-bg-light">No video</span>}
+                  </div>
+                  {v && /\/uploads\//.test(v) && <video className="w-100 rounded mb-2" style={{ aspectRatio: '4 / 3', objectFit: 'cover', background: '#0f1822' }} src={media(v)} muted controls playsInline preload="metadata" />}
+                  {v && !/\/uploads\//.test(v) && <p className="small text-break mb-2"><a href={v} target="_blank" rel="noopener noreferrer">{v}</a></p>}
+                  <div className="d-flex flex-wrap gap-1 mb-2">
+                    <label className={'btn btn-sm btn-outline-primary mb-0 flex-grow-1' + (busy ? ' disabled' : '')}>
+                      {isBusy ? 'Uploading…' : v ? 'Upload new video' : 'Upload video'}
+                      <input type="file" accept="video/mp4,video/webm" hidden disabled={!!busy} onChange={(e) => { pick(i, e.target.files[0]); e.target.value = ''; }} />
+                    </label>
+                    {v && <button type="button" className="btn btn-sm btn-outline-danger" disabled={!!busy} onClick={() => put(i, '', `${name} video removed`)}>Remove</button>}
+                  </div>
+                  <div className="input-group input-group-sm">
+                    <input type="url" className="form-control" placeholder="or paste a YouTube link" aria-label={`${name} – YouTube or Google Drive link`} value={links[i] || ''} onChange={(e) => setLinks((l) => ({ ...l, [i]: e.target.value }))} disabled={!!busy} />
+                    <button type="button" className="btn btn-outline-secondary" disabled={!!busy || !(links[i] || '').trim()} onClick={() => addLink(i)}>Save link</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </>
+  );
+}
+
+/* ---------------- About page – two videos in the top section (Admin → Website → About videos) ---------------- */
+// Upload an MP4/WebM (up to 60 MB, plays muted on a loop) or paste a Google Drive / YouTube / direct .mp4 link.
+// With no videos the About page shows the live 3D wardrobe as before.
+const ABOUT_VIDEOS = [['about.video.1', 'Left video'], ['about.video.2', 'Right video']];
+export function AboutVideosAdmin({ onAuthError }) {
+  const { raw, save, upload, notify } = useSiteData(onAuthError);
+  const [busy, setBusy] = useState('');
+  const [links, setLinks] = useState({});
+  const [caps, setCaps] = useState(null); // caption + caption style per video
+  const site = useMemo(() => (raw ? makeSite(raw) : null), [raw]);
+  useEffect(() => { if (raw && !caps) { const tx = raw.texts || {}; setCaps(Object.fromEntries(ABOUT_VIDEOS.map(([k]) => [k, { caption: tx[`${k}.caption`] || '', tag: tx[`${k}.tag`] || '' }]))); } }, [raw]); // eslint-disable-line react-hooks/exhaustive-deps
+  if (!raw || !caps) return <Spinner />;
+  const texts = raw.texts || {};
+  const own = raw.images || {};
+  const saveCap = async (k, label) => {
+    const next = { ...texts };
+    const c = caps[k];
+    if (c.caption.trim()) next[`${k}.caption`] = c.caption.trim(); else delete next[`${k}.caption`];
+    if (c.tag) next[`${k}.tag`] = c.tag; else delete next[`${k}.tag`];
+    setBusy(k + '.cap'); await save('texts', next, `About page – ${label.toLowerCase()} caption saved`); setBusy('');
+  };
+  const pickCover = async (k, label, file) => {
+    if (!file) return;
+    if (!file.type.startsWith('image/')) { notify('Please choose a photo (JPG, PNG or WebP).', 'danger'); return; }
+    if (file.size > 10 * 1024 * 1024) { notify('The photo is larger than 10 MB.', 'danger'); return; }
+    setBusy(k + '.poster');
+    const u = await upload(file, `${label} cover photo`);
+    if (u) await save('images', { ...own, [`${k}.poster`]: u }, `About page – ${label.toLowerCase()} cover photo changed`);
+    setBusy('');
+  };
+  const resetCover = async (k, label) => { const n = { ...own }; delete n[`${k}.poster`]; setBusy(k + '.poster'); await save('images', n, `About page – ${label.toLowerCase()} cover photo reset`); setBusy(''); };
+  const put = async (k, value, msg) => {
+    const next = { ...texts };
+    if (value) next[k] = value; else delete next[k];
+    setBusy(k);
+    const ok = await save('texts', next, msg);
+    if (ok) setLinks((l) => ({ ...l, [k]: '' }));
+    setBusy('');
+  };
+  const pick = async (k, label, file) => {
+    if (!file) return;
+    if (!/^video\/(mp4|webm)$/.test(file.type)) { notify('Please choose an MP4 or WebM video.', 'danger'); return; }
+    if (file.size > 60 * 1024 * 1024) { notify('The video is larger than 60 MB. Compress it or use a Google Drive / YouTube link.', 'danger'); return; }
+    setBusy(k);
+    const u = await upload(file, label);
+    setBusy('');
+    if (u) await put(k, u, `About page – ${label.toLowerCase()} added`);
+  };
+  const addLink = (k, label) => {
+    const v = (links[k] || '').trim();
+    const ok = /^https:\/\/(www\.|m\.)?(youtube\.com|youtu\.be)\//i.test(v)
+      || /^https:\/\/drive\.google\.com\/(file\/d\/|open\?id=|uc\?)/i.test(v)
+      || /^https:\/\/\S+\.(mp4|webm)(\?\S*)?$/i.test(v);
+    if (!ok) { notify('Paste a Google Drive video link (…/file/d/…), a YouTube link or a direct .mp4 link.', 'danger'); return; }
+    put(k, v, `About page – ${label.toLowerCase()} link saved`);
+  };
+  const kind = (v) => (!v ? '' : /\/uploads\//.test(v) ? 'Uploaded video' : /youtu/.test(v) ? 'YouTube link' : /drive\.google/.test(v) ? 'Google Drive link' : 'Direct video link');
+  const count = ABOUT_VIDEOS.filter(([k]) => texts[k]).length;
+  return (
+    <>
+      <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+        <div>
+          <h1 className="h3 mb-1">About videos</h1>
+          <p className="small text-secondary mb-0">Two videos side by side at the top of the About Us page · {count} of 2 added{count ? '' : ' (the live 3D wardrobe shows until you add one)'}</p>
+        </div>
+        <a className="btn btn-outline-primary" href="/about" target="_blank" rel="noopener noreferrer">View page</a>
+      </div>
+      <p className="small text-secondary mb-4">
+        Upload an MP4 or WebM file (up to 60 MB) or paste a Google Drive, YouTube or direct .mp4 link. Each video shows as a card with its cover photo, caption and a big play button;
+        visitors press play (with sound) and get play / pause, next, volume and full-screen buttons. Google Drive and YouTube videos open their own player inside the card.
+        In Google Drive, set sharing to "Anyone with the link". Wide (landscape) videos fit the cards best.
+      </p>
+      <div className="row g-3">
+        {ABOUT_VIDEOS.map(([k, label]) => {
+          const v = texts[k] || '';
+          return (
+            <div className="col-lg-6" key={k}>
+              <div className="card border-0 shadow-sm h-100">
+                <div className="card-body">
+                  <div className="d-flex align-items-center justify-content-between mb-2">
+                    <b>{label}</b>
+                    {v ? <span className="badge text-bg-success">{kind(v)}</span> : <span className="badge text-bg-light">No video</span>}
+                  </div>
+                  {v && /\/uploads\/|\.(mp4|webm)(\?|$)/i.test(v) && <video className="w-100 rounded mb-2" style={{ aspectRatio: '5 / 4', objectFit: 'cover', background: '#0f1822' }} src={media(v)} muted controls playsInline preload="metadata" />}
+                  {v && !/\/uploads\/|\.(mp4|webm)(\?|$)/i.test(v) && <p className="small text-break mb-2"><a href={v} target="_blank" rel="noopener noreferrer">{v}</a></p>}
+                  <div className="d-flex flex-wrap gap-1 mb-2">
+                    <label className={'btn btn-sm btn-outline-primary mb-0 flex-grow-1' + (busy ? ' disabled' : '')}>
+                      {busy === k ? 'Uploading…' : v ? 'Upload new video' : 'Upload video'}
+                      <input type="file" accept="video/mp4,video/webm" hidden disabled={!!busy} onChange={(e) => { pick(k, label, e.target.files[0]); e.target.value = ''; }} />
+                    </label>
+                    {v && <button type="button" className="btn btn-sm btn-outline-danger" disabled={!!busy} onClick={() => put(k, '', `About page – ${label.toLowerCase()} removed`)}>Remove</button>}
+                  </div>
+                  <div className="input-group input-group-sm">
+                    <input type="url" className="form-control" placeholder="or paste a Google Drive / YouTube / .mp4 link" aria-label={`${label} – video link`} value={links[k] || ''} onChange={(e) => setLinks((l) => ({ ...l, [k]: e.target.value }))} disabled={!!busy} />
+                    <button type="button" className="btn btn-outline-secondary" disabled={!!busy || !(links[k] || '').trim()} onClick={() => addLink(k, label)}>Save link</button>
+                  </div>
+                  <hr className="my-3" />
+                  <label className="form-label small mb-1" htmlFor={`avc-${k}`}>Caption on the video</label>
+                  <input id={`avc-${k}`} className="form-control form-control-sm mb-2" maxLength={90} value={caps[k].caption} placeholder={k.endsWith('1') ? 'About Deeraj Interiors — Precision Design Experts' : 'Live 3D — built panel by panel'} onChange={(e) => setCaps((c) => ({ ...c, [k]: { ...c[k], caption: e.target.value } }))} />
+                  <div className="d-flex flex-wrap align-items-center gap-2 mb-2">
+                    <select className="form-select form-select-sm" style={{ maxWidth: 300 }} aria-label="Caption style" value={caps[k].tag} onChange={(e) => setCaps((c) => ({ ...c, [k]: { ...c[k], tag: e.target.value } }))}>
+                      <option value="">Automatic style ({k.endsWith('1') ? 'plain text' : 'white tag with red dot'})</option>
+                      <option value="no">Plain white text</option>
+                      <option value="yes">White tag with red dot</option>
+                    </select>
+                    <button type="button" className="btn btn-sm btn-primary" disabled={!!busy} onClick={() => saveCap(k, label)}>{busy === k + '.cap' ? 'Saving…' : 'Save caption'}</button>
+                  </div>
+                  <small className="text-secondary d-block mb-3">Empty = the grey text. Type - (a dash) to show no caption.</small>
+                  <b className="small d-block mb-1">Cover photo (shown before the video plays)</b>
+                  <div className="d-flex align-items-center gap-2">
+                    <img src={site.img(`${k}.poster`, k.endsWith('1') ? '/img/living-1.jpg' : '/img/kitchen-2.jpg')} alt="" style={{ width: 96, aspectRatio: '5 / 4', objectFit: 'cover', borderRadius: 8 }} />
+                    <label className={'btn btn-sm btn-outline-primary mb-0' + (busy ? ' disabled' : '')}>{busy === k + '.poster' ? 'Uploading…' : 'Change cover'}<input type="file" accept="image/*" hidden disabled={!!busy} onChange={(e) => { pickCover(k, label, e.target.files[0]); e.target.value = ''; }} /></label>
+                    {own[`${k}.poster`] && <button type="button" className="btn btn-sm btn-outline-secondary" disabled={!!busy} onClick={() => resetCover(k, label)}>Reset</button>}
+                  </div>
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </>
+  );
+}

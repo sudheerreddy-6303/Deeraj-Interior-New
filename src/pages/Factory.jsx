@@ -2,6 +2,16 @@ import { Link } from 'react-router-dom';
 import { useSite } from '../lib/site.jsx';
 import usePage from '../lib/usePage.js';
 import { FactoryForm } from '../components/Forms.jsx';
+import FactoryFlow from '../components/FactoryFlow.jsx';
+
+// Modular Factory contact number (used only on this page)
+export const FACTORY_PHONE = '+91 90007 00910';
+export const FACTORY_WA = '919000700910';
+const factoryWa = (msg) => `https://wa.me/${FACTORY_WA}${msg ? '?text=' + encodeURIComponent(msg) : ''}`;
+
+// 9-stage section layout: 'stepper', 'timeline', 'phases', or '' for the previous card grid.
+// Preview with ?flow=stepper / timeline / phases in the address bar.
+const FLOW_STYLE = 'stepper';
 
 // Factory video from Admin → Website → Text & contact ("factory.videoUrl").
 // Google Drive share link → Drive player; YouTube link → YouTube player; direct .mp4 → video tag.
@@ -381,6 +391,7 @@ export default function Factory() {
               <p className="lead">From design to site-ready installation — every stage engineered for accuracy.</p>
             </div>
           </div>
+          {(new URLSearchParams(window.location.search).get('flow') || FLOW_STYLE) ? <FactoryFlow look={new URLSearchParams(window.location.search).get('flow') || FLOW_STYLE} /> : (
           <div className="mf-steps" id="flow">
             <div className="card">
               <small>01</small>
@@ -473,6 +484,7 @@ export default function Factory() {
               </span>
             </div>
           </div>
+          )}
         </div>
       </section>
       {SHOW.work && (
@@ -667,9 +679,9 @@ export default function Factory() {
                   <dt>Delivery</dt>
                   <dd>45 days</dd>
                 </dl>
-                <a className="btn btn-primary" id="quote" href={wa()}>Get this kitchen quoted</a>
+                <a className="btn btn-primary" id="quote" data-wa={FACTORY_WA} href={factoryWa()}>Get this kitchen quoted</a>
                 <p className="note">
-                  Sends your chosen finishes to +91 90007 00930 on WhatsApp. Demo model; your designer’s 3D file of your home can replace it.
+                  Sends your chosen finishes to {FACTORY_PHONE} on WhatsApp. Demo model; your designer’s 3D file of your home can replace it.
                 </p>
               </div>
             </aside>
@@ -697,7 +709,7 @@ export default function Factory() {
                 </p>
                 <div className="actions" style={{ marginTop: "26px" }}>
                   <Link className="btn btn-primary" to="/factory#factory-form">Partner With Us</Link>
-                  <a className="btn btn-wa" href={wa()}>WhatsApp Us</a>
+                  <a className="btn btn-wa" href={factoryWa()}>WhatsApp Us</a>
                 </div>
               </div>
             </div>
@@ -885,7 +897,7 @@ export default function Factory() {
                 <Link className="btn btn-light" to="/factory#factory-form">Book a Factory Visit</Link>
                 <span className="mf-call">
                   {"Call now · "}
-                  <span className="phone">+91 90007 00930</span>
+                  <span className="phone">{FACTORY_PHONE}</span>
                 </span>
               </div>
             </div>
@@ -1010,11 +1022,11 @@ export default function Factory() {
             <div className="actions">
               <Link className="btn btn-light" to="/partner#partner-associate">Become a Business Associate</Link>
               <Link className="btn btn-ghost" to="/factory#factory-form">Schedule Collaboration</Link>
-              <a className="btn btn-wa" href={wa()}>WhatsApp</a>
+              <a className="btn btn-wa" href={factoryWa()}>WhatsApp</a>
             </div>
             <p className="mf-cta-call">
               {"Call now · "}
-              <span className="phone">+91 90007 00930</span>
+              <span className="phone">{FACTORY_PHONE}</span>
             </p>
           </div>
         </div>
@@ -1047,7 +1059,7 @@ export default function Factory() {
                       <path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z" />
                     </svg>
                   </span>
-                  <span className="phone">+91 90007 00930</span>
+                  <span className="phone">{FACTORY_PHONE}</span>
                 </li>
                 <li>
                   <span className="ic">
@@ -1056,7 +1068,7 @@ export default function Factory() {
                     </svg>
                   </span>
                   {"WhatsApp: "}
-                  <span className="phone">+91 90007 00930</span>
+                  <span className="phone">{FACTORY_PHONE}</span>
                 </li>
                 <li>
                   <span className="ic">

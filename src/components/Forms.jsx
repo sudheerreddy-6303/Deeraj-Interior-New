@@ -192,7 +192,7 @@ const FACTORY_FIELDS = [
 export function FactoryForm() {
   const form = useEnquiry('collaboration', FACTORY_FIELDS);
   const v = form.done;
-  const wa = v ? 'https://wa.me/' + (window.__DI_WA || '919000700930') + '?text=' + encodeURIComponent(
+  const wa = v ? 'https://wa.me/' + '919000700910' /* Modular Factory number */ + '?text=' + encodeURIComponent(
     'Hi Deeraj Modulars, I would like to request a collaboration.\nName: ' + v.name + (v.company ? '\nCompany: ' + v.company : '') + (v.role ? '\nRole: ' + v.role : '')
     + (v.projectType ? '\nProject type: ' + v.projectType : '') + '\nPhone: ' + v.phone + (v.volume ? '\nExpected volume: ' + v.volume : '')
     + (v.location ? '\nLocation: ' + v.location : '') + (v.message ? '\nMessage: ' + v.message : '')) : '';

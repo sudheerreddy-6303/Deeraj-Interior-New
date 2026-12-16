@@ -1,12 +1,18 @@
 import { Link } from 'react-router-dom';
 import usePage from '../lib/usePage.js';
+import { useLocation } from 'react-router-dom';
 import { OfficeSection } from './Services.jsx';
+import CommercialV2 from '../components/CommercialV2.jsx';
+
+// Page layout: 'A', 'B' or 'C' (components/CommercialV2.jsx). '' keeps the previous layout below.
+// Preview any layout with ?cp=A / ?cp=B / ?cp=C / ?cp=old
+const CP_STYLE = 'B'; // chosen Dec 2026 (previous: '' = old layout)
 
 const Svg = ({ children }) => (
   <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">{children}</svg>
 );
 // Sectors we design and build for: [icon, title, short text, typical work]
-const SECTORS = [
+export const SECTORS = [
   [<><path d="M3 21h18M5 21V7l7-4 7 4v14" /><path d="M12 9v6M9 12h6" /></>, 'Hospitals & Clinics', 'Hygienic, easy-to-clean interiors that keep patients calm and staff efficient.', ['Reception & waiting areas', 'Consultation & OPD rooms', 'Nurse stations & pharmacy', 'Doctor cabins & storage']],
   [<><path d="M2 9l10-5 10 5-10 5z" /><path d="M6 11v5c3 2 9 2 12 0v-5" /><path d="M22 9v6" /></>, 'Colleges & Universities', 'Durable, modern campuses — we have delivered college interiors such as Trividya College.', ['Classrooms & lecture halls', 'Libraries & reading rooms', 'Labs & staff rooms', 'Admin offices & auditoriums']],
   [<><path d="M4 21V10l8-6 8 6v11" /><path d="M9 21v-6h6v6" /><path d="M10 10h4" /></>, 'Schools', 'Safe, bright and child-friendly spaces with rounded edges and tough finishes.', ['Smart classrooms', 'Activity & play rooms', 'Library & computer labs', 'Principal & staff rooms']],
@@ -21,6 +27,16 @@ const SECTORS = [
 // with the live 3D office. (Home services — process, turnkey, renovation — are on the About Us page.)
 export default function CommercialProjects() {
   const ref = usePage('commercial');
+  const q = new URLSearchParams(useLocation().search).get('cp');
+  const design = q === 'old' ? '' : (q && ['A', 'B', 'C'].includes(q.toUpperCase()) ? q.toUpperCase() : CP_STYLE);
+  if (design) {
+    return (
+      <div ref={ref} className="page cpx" id="p-services" data-page="commercial">
+        <CommercialV2 design={design} sectors={SECTORS} />
+        {/* <OfficeSection /> — the long office section is left out of the new layouts */}
+      </div>
+    );
+  }
   return (
     <div ref={ref} className="page" id="p-services" data-page="commercial">
       <section>

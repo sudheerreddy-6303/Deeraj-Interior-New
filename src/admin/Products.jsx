@@ -51,7 +51,7 @@ export default function Products({ onAuthError }) {
       {!list ? <div className="text-center py-5"><span className="spinner-border text-primary" role="status" /></div> : (
         <div className="card border-0 shadow-sm">
           <div className="table-responsive">
-            <table className="table align-middle mb-0">
+            <table className="table align-middle mb-0 adm-ptable">
               <thead className="table-light">
                 <tr><th>Product</th><th>Price</th><th className="d-none d-md-table-cell">Stock</th><th>Visible</th><th className="text-end">Actions</th></tr>
               </thead>

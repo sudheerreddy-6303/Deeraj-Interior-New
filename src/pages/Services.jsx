@@ -6,6 +6,9 @@ import usePage from '../lib/usePage.js';
 // Office & Commercial → Commercial Projects page (/commercial-projects);
 // Process, Turnkey and Renovation → About Us page. The full /services page still works for old links.
 // Office & commercial interiors
+// Hidden on request: "Popular Design Styles for Corporate Spaces" (set true to show again)
+const SHOW_DESIGN_STYLES = false;
+
 export function OfficeSection() {
   const { img } = useSite(); // eslint-disable-line no-unused-vars
   return (
@@ -244,6 +247,7 @@ export function OfficeSection() {
               </div>
             </div>
           </div>
+          {SHOW_DESIGN_STYLES && (
           <div className="sv-styles">
             <div>
               <p className="eyebrow">Design styles</p>
@@ -287,6 +291,7 @@ export function OfficeSection() {
               </li>
             </ol>
           </div>
+          )}
           <div className="sv-why">
             <div className="sv-why-head">
               <p className="eyebrow">2026</p>

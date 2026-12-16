@@ -885,7 +885,7 @@ function setHidden(id, v) { var e = document.getElementById(id); if (e) e.hidden
     var F = finishes();
     var b = find(F.shutter, CFG.base).name, u = find(F.shutter, CFG.upper).name, c = find(F.counter, CFG.counter).name, h = find(F.handle, CFG.handle).name;
     setText('lb-base', b); setText('lb-upper', u); setText('lb-counter', c); setText('lb-handle', h);
-    setHref('quote', 'https://wa.me/' + (window.__DI_WA || '919000700930') + '?text=' + encodeURIComponent('Hi Deeraj Interiors, I would like a quote for an L-shaped modular kitchen: base shutters ' + b + ', upper shutters ' + u + ', ' + c + ' countertop, ' + h + ' handles.'));
+    setHref('quote', 'https://wa.me/' + ((document.getElementById('quote') && document.getElementById('quote').dataset.wa) || window.__DI_WA || '919000700930') + '?text=' + encodeURIComponent('Hi Deeraj Interiors, I would like a quote for an L-shaped modular kitchen: base shutters ' + b + ', upper shutters ' + u + ', ' + c + ' countertop, ' + h + ' handles.'));
     ['base', 'upper', 'counter', 'handle'].forEach(function (key, i) { var e = document.getElementById('d-lb-' + key); if (e) e.textContent = [b, u, c, h][i]; });
     var d = curDesign(); if (!d) return;
     setText('d-name', d[1]); setText('d-desc', d[2]); setText('d-size', d[3]);
@@ -1022,4 +1022,6 @@ function setHidden(id, v) { var e = document.getElementById(id); if (e) e.hidden
   /** Gallery sub-links (#gallery-kitchens …) switch the 3D design category. */
   function showDesignFor(hash) { var c = DSEC[String(hash || '').replace('#', '')]; if (c) setCat(c); }
 
-  export { mountPage, showDesignFor };
+  /** Stops one 3D stage (e.g. when admin videos replace the About page 3D). Added Dec 2026. */
+  function releaseStage(id) { if (viewers[id]) { viewers[id].dispose(); delete viewers[id]; } }
+  export { mountPage, showDesignFor, releaseStage };
