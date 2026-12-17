@@ -2529,3 +2529,125 @@ body { background: var(--bg); }
 @keyframes hs3right { from { transform: translateX(calc(-50% - 11px)); } to { transform: translateX(0); } }
 @media (max-width: 560px) { .is-moving .hs3-strip-item { width: 72vw; } .hs3-strip-track { gap: 16px; } }
 @media (prefers-reduced-motion: reduce) { .is-moving .hs3-strip-track { animation: none; } .hs3-strip-list.is-moving { overflow-x: auto; } }
+
+/* H – show the complete photo (Dec 2026). The section takes the photo's own shape (up to the screen
+   height); if the photo is taller than that, it is shown whole on the right with a blurred copy behind. */
+.h3-h-media { position: absolute; inset: 0; z-index: -1; overflow: hidden; }
+.h3-h-media .h3-h-bg { z-index: 1; }
+.h3-h-media .h3-h-shade { z-index: 2; }
+.h3-h-fill { position: absolute; inset: -40px; width: calc(100% + 80px); height: calc(100% + 80px); object-fit: cover; filter: blur(30px) brightness(.55); }
+.h3-h.is-full { min-height: 0; height: clamp(560px, calc(100vw / var(--ar, 1.5)), calc(100svh - 116px)); }
+.h3-h.is-full .h3-h-bg { object-fit: contain; object-position: right center; }
+.h3-h.is-full.has-shop-rail, .h3-h.is-full.has-shop-card { height: auto; min-height: clamp(560px, calc(100vw / var(--ar, 1.5)), calc(100svh - 116px)); }
+@media (max-width: 860px) {
+  .h3-h.is-full { height: auto; flex-direction: column; background: #1b140e; }
+  .h3-h.is-full .h3-h-media { position: relative; inset: auto; z-index: 0; aspect-ratio: var(--ar, 1.5); max-height: 70svh; width: 100%; }
+  .h3-h.is-full .h3-h-bg { object-position: center; }
+  .h3-h.is-full .h3-h-shade { background: linear-gradient(180deg, rgba(20,13,6,0) 70%, rgba(27,20,14,1) 100%); }
+  .h3-h.is-full .h3-h-in { padding-block: 22px 20px; gap: 28px; }
+}
+@media (min-width: 861px) {
+  .h3-h.is-full { --hh: clamp(560px, calc(100vw / var(--ar, 1.5)), calc(100svh - 116px)); }
+  .h3-h.is-full .h3-h-bg { left: auto; right: 0; width: min(100%, calc(var(--hh) * var(--ar, 1.5))); object-fit: cover;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 14%); mask-image: linear-gradient(90deg, transparent 0, #000 14%); }
+}
+/* H: heading block sits a little lower (Dec 2026) */
+@media (min-width: 861px) { .h3-h .h3-h-in { padding-top: clamp(90px, 17vh, 180px); } }
+/* H: orange instead of gold (Dec 2026) — previous: --h-gold: #f2b84b */
+.h3-h { --h-gold: #f97316; }
+.h3-h-btn:hover { background: #f97316; color: #fff; }
+.h3-h-btn:hover svg { color: #fff; }
+
+/* Medium screens (900–1399 px): keep the main menu items visible — Home, About Us, Commercial Projects,
+   Modular Factory, Online Store — and the ☰ button for the rest (Dec 2026). Phones and tablets: ☰ only, as before. */
+@media (min-width: 900px) and (max-width: 1399.98px) {
+  .site-nav .links { display: flex; gap: 6px; margin-left: auto; }
+  .site-nav .links > .dd:not([data-page="home"]):not([data-page="about"]):not([data-page="commercial"]):not([data-page="factory"]):not([data-page="store"]) { display: none; }
+  .site-nav .links > *, .site-nav .links a.nl { font-size: 14.5px; }
+  .site-nav .nav-cta { margin-left: 10px; }
+}
+@media (min-width: 900px) and (max-width: 1099.98px) {
+  .site-nav .links > *, .site-nav .links a.nl { font-size: 13.5px; }
+  .site-nav .links { gap: 2px; }
+}
+/* medium screens: same pill style as the full menu (spacing, hover, orange pill for the current page) */
+@media (min-width: 900px) and (max-width: 1399.98px) {
+  .site-nav .links { gap: 4px !important; }
+  .site-nav.nav-glass .nl { padding: 9px 12px; border-radius: 10px; border-bottom: 0; font-size: 15px; font-weight: 600; color: #1e293b; transition: background-color .15s, color .15s; }
+  .site-nav.nav-glass .nl svg { width: 14px; height: 14px; color: #94a3b8; margin-left: 1px; }
+  .site-nav.nav-glass .nl:hover, .site-nav.nav-glass .dd:hover > .nl { background: #f3f5f8; color: var(--ink); }
+  .site-nav.nav-glass .nl.active, .site-nav.nav-glass .nl.active:hover { background: #fdeee4; color: var(--brand-text); border-bottom: 0; }
+  .site-nav.nav-glass .nl.active svg { color: var(--brand-text); }
+}
+@media (min-width: 900px) and (max-width: 1099.98px) {
+  .site-nav .links { gap: 0 !important; }
+  .site-nav.nav-glass .nl { padding: 8px 9px; font-size: 14px; }
+  .site-nav .brand-logo img { height: 40px; }
+}
+@media (min-width: 900px) and (max-width: 1399.98px) { .site-nav .links > .dd { align-items: center; } .site-nav.nav-glass .nl { height: auto; align-self: center; line-height: 1.25; } }
+/* H: heading block a little lower again (Dec 2026); on short screens it stays clear of the number bar */
+@media (min-width: 861px) { .h3-h .h3-h-in { padding-top: clamp(120px, 23vh, 240px); } }
+@media (min-width: 861px) and (max-height: 760px) { .h3-h .h3-h-in { padding-top: 96px; } }
+@media (min-width: 861px) { .h3-h.is-full { height: auto; min-height: clamp(560px, calc(100vw / var(--ar, 1.5)), calc(100svh - 116px)); } }
+/* H: heading block lower still (Dec 2026) */
+@media (min-width: 861px) { .h3-h .h3-h-in { padding-top: clamp(170px, 30vh, 300px); } }
+@media (min-width: 861px) and (max-height: 760px) { .h3-h .h3-h-in { padding-top: 130px; } }
+/* Shop strip: moving row goes edge to edge, full screen width (Dec 2026) */
+.hs3-strip { overflow-x: clip; }
+.hs3-strip-list.is-moving { width: 100vw; margin-left: calc(50% - 50vw); padding-inline: 0;
+  -webkit-mask-image: none; mask-image: none; }
+
+/* Responsive polish (Dec 2026) */
+/* laptops with shorter screens (e.g. 1366×768, 1280×800, 1440×900): heading a bit higher so the number bar stays on the first screen */
+@media (min-width: 861px) and (max-height: 820px) { .h3-h .h3-h-in { padding-top: clamp(80px, 14vh, 140px); gap: 32px; } }
+@media (min-width: 861px) and (max-height: 820px) { .h3-h.is-full { min-height: min(clamp(560px, calc(100vw / var(--ar, 1.5)), calc(100svh - 116px)), calc(100svh - 116px)); } }
+@media (min-width: 861px) and (max-height: 720px) { .h3-h-title { font-size: clamp(34px, 3.8vw, 52px); } .h3-h-services { margin-top: 16px; } .h3-h-btn { margin-top: 22px; } }
+/* tablets / small laptops (861–1199 px): number bar more compact so all four fit */
+@media (min-width: 861px) and (max-width: 1199.98px) {
+  .h3-h-stats > div { padding: 12px 16px; gap: 10px; }
+  .h3-h-stats svg { width: 22px; height: 22px; }
+  .h3-h-stats dt { font-size: 15px; } .h3-h-stats dd { font-size: 12px; }
+  .h3-h-stats { align-self: stretch; justify-content: space-between; }
+}
+
+/* Shop strip heading styles (Dec 2026, prefix sh-) */
+.sh-eyebrow { margin: 0 0 6px; font-size: 13px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--brand); }
+.hs3-strip h2 { margin: 0; font-family: var(--display); font-weight: 700; font-size: clamp(26px, 2.6vw, 36px); color: var(--ink); letter-spacing: -.01em; }
+.sh-sub { margin: 6px 0 0; color: var(--subtle); font-size: 16px; }
+/* photos: round category photos */
+.sh-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 22px; }
+.sh-all { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; color: var(--brand); text-decoration: none; white-space: nowrap; padding-bottom: 4px; border-bottom: 2px solid currentColor; }
+.sh-all:hover { color: #9a3412; }
+.sh-circles { display: flex; gap: clamp(16px, 3vw, 40px); overflow-x: auto; padding: 4px 2px 26px; scrollbar-width: none; }
+.sh-circles::-webkit-scrollbar { display: none; }
+.sh-circle { flex: none; display: flex; flex-direction: column; align-items: center; gap: 10px; width: 116px; text-align: center; color: var(--ink); font-weight: 600; font-size: 15px; text-decoration: none; }
+.sh-circle-img { width: 104px; height: 104px; border-radius: 50%; overflow: hidden; background: #efe6da; display: grid; place-items: center; box-shadow: 0 0 0 3px #fff, 0 0 0 4px #e7ddd0; transition: box-shadow .2s, transform .2s; }
+.sh-circle-img img { width: 100%; height: 100%; object-fit: cover; }
+.sh-circle-img b { font-size: 34px; color: var(--brand); }
+.sh-circle:hover { color: var(--brand); }
+.sh-circle:hover .sh-circle-img { box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--brand); transform: translateY(-2px); }
+/* tabs: title left, categories as underlined links right */
+.sh-tabs { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; flex-wrap: wrap; margin-bottom: 24px; padding-bottom: 16px; border-bottom: 1px solid #e7ddd0; }
+.sh-tablist { display: flex; flex-wrap: wrap; gap: 4px 26px; align-items: center; }
+.sh-tablist a { position: relative; padding: 6px 0; color: var(--ink); font-weight: 600; font-size: 15.5px; text-decoration: none; }
+.sh-tablist a::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--brand); transform: scaleX(0); transform-origin: left; transition: transform .2s; }
+.sh-tablist a:hover { color: var(--brand); }
+.sh-tablist a:hover::after { transform: scaleX(1); }
+.sh-tablist .sh-tab-all { display: inline-flex; align-items: center; gap: 6px; color: var(--brand); }
+.sh-tablist .sh-tab-all::after { transform: scaleX(1); }
+/* navy: dark band heading */
+.sh-navy-on { padding-top: 0; }
+.sh-navy { background: var(--walnut); color: #fff; padding: 34px 0; margin-bottom: 30px; }
+.sh-navy h2 { color: #fff; } .sh-navy .sh-eyebrow { color: #fdba74; } .sh-navy .sh-sub { color: #c7d2de; }
+.sh-navy-in { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
+.sh-navy-cats { display: flex; flex-wrap: wrap; gap: 8px; }
+.sh-navy-cats a { padding: 9px 16px; border-radius: 10px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.16); color: #fff; font-weight: 600; font-size: 14.5px; text-decoration: none; transition: background .2s; }
+.sh-navy-cats a:hover { background: rgba(255,255,255,.18); color: #fff; }
+.sh-navy-cats .sh-navy-all { display: inline-flex; align-items: center; gap: 6px; background: var(--brand); border-color: var(--brand); }
+.sh-navy-cats .sh-navy-all:hover { background: #9a3412; }
+@media (max-width: 640px) {
+  .sh-top { flex-direction: column; align-items: flex-start; }
+  .sh-circle { width: 84px; font-size: 13.5px; } .sh-circle-img { width: 76px; height: 76px; }
+  .sh-tablist { gap: 2px 18px; } .sh-tablist a { font-size: 14.5px; }
+  .sh-navy { padding: 26px 0; }
+}

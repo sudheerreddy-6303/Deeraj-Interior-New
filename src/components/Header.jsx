@@ -43,6 +43,11 @@ export const NAV = [
 const NO_DROPDOWN = new Set(['partner', 'commercial', 'about']); // menus kept in NAV, dropdown hidden
 const megaOf = (n) => (NO_DROPDOWN.has(n.page) ? null : MEGA[n.page]);
 const NAV_SHOWN = () => NAV.map((n) => (NO_DROPDOWN.has(n.page) ? { ...n, menu: null } : n));
+// Dec 2026: no dropdown panels in the top menu bar for any item (true). false = previous (dropdowns except NO_DROPDOWN).
+// The ☰ phone menu is not affected.
+const NO_DROPDOWNS_DESKTOP = true;
+const NAV_DESKTOP = () => (NO_DROPDOWNS_DESKTOP ? NAV.map((n) => ({ ...n, menu: null })) : NAV_SHOWN());
+const megaDesktop = (n) => (NO_DROPDOWNS_DESKTOP ? null : megaOf(n));
 
 // Desktop mega menus: a photo on the left and grouped links with icons.
 const I = {
@@ -177,13 +182,13 @@ export default function Header() {
         <div className="nav-in">
           <Link className="brand brand-logo" to="/" aria-label="Deeraj Interiors home"><img className="logo-on-dark" src={img('brand.logoLight', '/logo-light.png')} alt="Deeraj Interiors" width="523" height="129" /><img className="logo-on-light" src={img('brand.logo', '/logo.png')} alt="" aria-hidden="true" width="523" height="129" /></Link>
           <nav className="links" aria-label="Main" onClick={(e) => { if (e.target.closest && e.target.closest('.mega a, .menu a')) setHush(true); }}>
-            {NAV_SHOWN().map((n) => (
-              <div className={'dd' + (megaOf(n) ? ' has-mega' : '')} key={n.page}>
+            {NAV_DESKTOP().map((n) => (
+              <div className={'dd' + (megaDesktop(n) ? ' has-mega' : '')} key={n.page} data-page={n.page}>
                 <NavLink end={n.page === 'home'} className={({ isActive }) => 'nl' + (isActive && (n.hash ? hash === n.hash : !hashOwner) ? ' active' : '')} to={n.to}>
                   {n.label} {n.menu && <Chevron />}
                 </NavLink>
-                {megaOf(n) && <MegaMenu m={megaOf(n)} />}
-                {n.menu && !megaOf(n) && (
+                {megaDesktop(n) && <MegaMenu m={megaDesktop(n)} />}
+                {n.menu && !megaDesktop(n) && (
                   <div className="menu">
                     {n.menu.map(([to, label, is3d]) => <Link key={to + label} to={to}>{label} {is3d && <Badge3D />}</Link>)}
                   </div>

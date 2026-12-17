@@ -160,6 +160,8 @@ function HeroG() {
 /* H — full-width warm photo with the heading on the left and a frosted number bar at the bottom
    (Dec 2026, from the sample picture). Photo: Admin → Page images → "Home page – top photo".
    Texts: Admin → Text & contact (empty = the words below). */
+// true = always show the complete photo (Dec 2026); false = fill the whole area and trim the photo edges (previous)
+const H_FULL_PHOTO = true;
 const H_DEFAULTS = {
   'heroH.line1': 'Transform Your Space', 'heroH.line2': 'Into a', 'heroH.highlight': 'Dream Home',
   'heroH.services': 'Modular Kitchens | Wardrobes | Turnkey Interiors', 'heroH.sub': 'for Homes & Businesses',
@@ -180,8 +182,15 @@ function HeroH({ shop }) {
   const own = Array.isArray(site.slides) ? site.slides.filter((x) => x && (x.img || x.video)) : [];
   const bgs = own.length ? own : [{ img: img('home.hero.bg', '/img/franchise-living-hd.jpg'), title: '' }];
   const [cur, setCur] = useState(0);
+  const [ars, setArs] = useState({}); // each photo's own width ÷ height, so the whole photo can be shown
   const reduce = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   useEffect(() => { if (cur >= bgs.length) setCur(0); }, [cur, bgs.length]);
+  const onSize = (k) => (e) => {
+    const el = e.currentTarget; const w = el.naturalWidth || el.videoWidth; const h = el.naturalHeight || el.videoHeight;
+    const key = (bgs[k] && (bgs[k].img || bgs[k].video)) || k;
+    if (w && h) setArs((a) => (a[key] ? a : { ...a, [key]: w / h }));
+  };
+  const curBg = bgs[cur] || bgs[0];
   useEffect(() => {
     if (bgs.length < 2 || reduce) return undefined;
     const id = setTimeout(() => setCur((c) => (c + 1) % bgs.length), 6000);
@@ -194,12 +203,15 @@ function HeroH({ shop }) {
     [H_ICONS[3], tx('heroH.place'), tx('heroH.placeSub')]
   ];
   return (
-    <section className={'hx3 h3-h' + (shop ? ` has-shop-${shop}` : '')} aria-label="Deeraj Interiors">
+    <section className={'hx3 h3-h' + (H_FULL_PHOTO ? ' is-full' : '') + (shop ? ` has-shop-${shop}` : '')} style={{ '--ar': ars[curBg.img || curBg.video] || 1.5 }} aria-label="Deeraj Interiors">
       {/* previous (one photo only): <img className="h3-h-bg" src={img('home.hero.bg', '/img/franchise-living-hd.jpg')} alt="" fetchpriority="high" /> */}
-      {bgs.map((b, k) => (b.video && k === cur
-        ? <video key={k} className="h3-h-bg on" src={b.video} poster={b.img || undefined} autoPlay muted loop playsInline />
-        : <img key={k} className={'h3-h-bg' + (k === cur ? ' on' : '')} src={b.img} alt="" loading={k === 0 ? 'eager' : 'lazy'} fetchpriority={k === 0 ? 'high' : undefined} />))}
-      <div className="h3-h-shade" aria-hidden="true" />
+      <div className="h3-h-media">
+        {H_FULL_PHOTO && curBg.img && <img className="h3-h-fill" src={curBg.img} alt="" aria-hidden="true" />}
+        {bgs.map((b, k) => (b.video && k === cur
+          ? <video key={k} className="h3-h-bg on" src={b.video} poster={b.img || undefined} autoPlay muted loop playsInline onLoadedMetadata={onSize(k)} />
+          : <img key={k} className={'h3-h-bg' + (k === cur ? ' on' : '')} src={b.img} alt="" loading={k === 0 ? 'eager' : 'lazy'} fetchpriority={k === 0 ? 'high' : undefined} onLoad={onSize(k)} />))}
+        <div className="h3-h-shade" aria-hidden="true" />
+      </div>
       <div className="wrap h3-h-in">
         <div className="h3-h-copy">
           <h1 className="h3-h-title">{tx('heroH.line1')}<br />{tx('heroH.line2')} <span>{tx('heroH.highlight')}</span></h1>
