@@ -14,7 +14,7 @@ import Refunds from './Refunds.jsx';
 import PaymentSettings from './PaymentSettings.jsx';
 import Reviews from './Reviews.jsx';
 import GalleryAdmin from './GalleryAdmin.jsx';
-import { HeroSlidesAdmin, PageImagesAdmin, SiteTextAdmin, CommercialVideosAdmin, AboutVideosAdmin } from './SiteAdmin.jsx';
+import { HeroSlidesAdmin, PageImagesAdmin, SiteTextAdmin, CommercialVideosAdmin, AboutVideosAdmin, FestivalOfferAdmin } from './SiteAdmin.jsx';
 
 // Store admin panel at /admin. Everything in the online store is operated from here.
 const LINKS = [['', 'Dashboard'], ['products', 'Products'], ['orders', 'Orders'], ['enquiries', 'Enquiries'], ['settings', 'Settings']];
@@ -33,13 +33,14 @@ Object.assign(ICONS, {
   'payment-settings': <><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z" /><path d="m9 12 2 2 4-4" /></>
 });
 // Website group in the sidebar (content shown on the public website)
-const WEB_LINKS = [['hero-slides', 'Hero slides'], ['page-images', 'Page images'], ['site-text', 'Text & contact'], ['about-videos', 'About videos'], ['commercial-videos', 'Commercial videos'], ['gallery', 'Gallery'], ['reviews', 'Client reviews']];
+const WEB_LINKS = [['hero-slides', 'Hero slides'], ['page-images', 'Page images'], ['site-text', 'Text & contact'], ['festival-offer', 'Festival offer'], ['about-videos', 'About videos'], ['commercial-videos', 'Commercial videos'], ['gallery', 'Gallery'], ['reviews', 'Client reviews']];
 Object.assign(ICONS, {
   'hero-slides': <><rect x="2" y="4" width="20" height="14" rx="2" /><path d="m10 8.5 4.5 2.5-4.5 2.5z" /><path d="M8 21h8" /></>,
   'page-images': <><rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="8.5" cy="8.5" r="1.5" /><path d="m21 15-5-5L5 21" /></>,
   'site-text': <><path d="M4 7V5h16v2M9 19h6M12 5v14" /></>
 });
 ICONS.reviews = <><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" /><path d="m12 6.5 1.1 2.3 2.4.3-1.8 1.7.5 2.4-2.2-1.2-2.2 1.2.5-2.4-1.8-1.7 2.4-.3z" /></>;
+ICONS['festival-offer'] = <><path d="M20 12v9H4v-9" /><path d="M2 7h20v5H2z" /><path d="M12 22V7" /><path d="M12 7H7.5a2.5 2.5 0 1 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 1 0 0-5C13 2 12 7 12 7z" /></>;
 ICONS['about-videos'] = <><rect x="2" y="6" width="14" height="12" rx="2" /><path d="m16 10 6-3v10l-6-3z" /></>;
 ICONS['commercial-videos'] = <><rect x="2" y="6" width="14" height="12" rx="2" /><path d="m16 10 6-3v10l-6-3z" /></>;
 ICONS.gallery = <><rect x="3" y="3" width="8" height="8" rx="1.5" /><rect x="13" y="3" width="8" height="8" rx="1.5" /><rect x="3" y="13" width="8" height="8" rx="1.5" /><path d="M14 14.5v5l4.5-2.5z" /></>;
@@ -142,6 +143,7 @@ export default function AdminApp() {
           <Route path="hero-slides" element={<HeroSlidesAdmin onAuthError={onAuthError} />} />
           <Route path="page-images" element={<PageImagesAdmin onAuthError={onAuthError} />} />
           <Route path="site-text" element={<SiteTextAdmin onAuthError={onAuthError} />} />
+          <Route path="festival-offer" element={<FestivalOfferAdmin onAuthError={onAuthError} />} />
           <Route path="about-videos" element={<AboutVideosAdmin onAuthError={onAuthError} />} />
           <Route path="commercial-videos" element={<CommercialVideosAdmin onAuthError={onAuthError} />} />
           <Route path="*" element={<Navigate to="/admin" replace />} />

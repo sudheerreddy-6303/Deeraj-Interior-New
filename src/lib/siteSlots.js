@@ -108,6 +108,7 @@ export const IMAGE_SLOTS = [
   ["Franchise page", "franchise.poster5", "Poster 5", "/img/franchise-poster-5.jpg"],
   ["About page", "about.video.1.poster", "Left video – cover photo", "/img/living-1.jpg"],
   ["About page", "about.video.2.poster", "Right video – cover photo", "/img/kitchen-2.jpg"],
+  ["Festival offer", "offer.poster", "Offer poster – pops up when the home page opens (upright poster, e.g. 1080 × 1350)", "/img/offers/christmas-offer.jpg"],
   ["Commercial Projects page", "commercial.hero", "Top photo (main)", "/img/franchise-lobby-hd.jpg"],
   ["Commercial Projects page", "commercial.hero2", "Top photo (second, layout B)", "/img/franchise-showroom-hd.jpg"],
   ["Commercial Projects page", "commercial.factory", "Factory section photo", "/img/franchise-factory-hd.jpg"],

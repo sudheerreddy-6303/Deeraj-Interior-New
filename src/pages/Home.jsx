@@ -5,6 +5,7 @@ import { HeroForm } from '../components/Forms.jsx';
 import HeroShowcase from '../components/HeroShowcase.jsx';
 import HeroV2 from '../components/HeroV2.jsx';
 import { HeroShopStrip } from '../components/HeroShop.jsx';
+import { OfferBar, OfferPopup, OfferBanner } from '../components/FestivalOffer.jsx';
 import { useLocation } from 'react-router-dom';
 import { HomeStore, HomeFranchiseScan } from '../components/HomeSections.jsx'; // HomeExplore, HomeFranchise are hidden on request
 import Testimonials from '../components/Testimonials.jsx';
@@ -27,6 +28,9 @@ const HERO_STYLE = 'H'; // Dec 2026: warm full-width photo (earlier tries: 'A'�
 const HERO_SHOP = 'strip'; // chosen Dec 2026 (previous: '' = none)
 // Lower "Finishing touches, ready to use" store section — hidden on request (duplicate of the shop strip). true = show again
 const SHOW_HOME_STORE = false;
+// Festival offer on the home page: 'bar' | 'popup' | 'banner' (can combine, e.g. 'bar,banner'); '' = none.
+// Preview: /?offer=bar | popup | banner
+const HOME_OFFER = 'popup'; // Dec 2026: Christmas poster popup (switch off in Admin → Text & contact → "Show the offer popup": no)
 
 const Ic = ({ d }) => (
   <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">{d}</svg>
@@ -118,14 +122,19 @@ function CtaV2({ img, wa, t }) {
 export default function Home() {
   const ref = usePage('home');
   const heroQ = new URLSearchParams(useLocation().search).get('hero');
+  const offerQ = new URLSearchParams(useLocation().search).get('offer');
   const shopQ = new URLSearchParams(useLocation().search).get('shop');
   const heroShop = shopQ === 'none' ? '' : (['rail', 'card', 'strip'].includes(shopQ) ? shopQ : HERO_SHOP);
   const hero = heroQ === 'old' ? '' : (heroQ && ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'].includes(heroQ.toUpperCase()) ? heroQ.toUpperCase() : HERO_STYLE);
   const { img, locations, hasLocations, wa, t } = useSite(); // photos from the database (Admin → Website → Page images)
+  const offers = (offerQ !== null ? offerQ : (t('offer.show') === 'no' ? '' : HOME_OFFER)).split(',').map((x) => x.trim());
   return (
     <div ref={ref} className={'page' + (HOME_V2 ? ' home-v2' : '')} id="p-home" data-page="home">
+      {offers.includes('bar') && <OfferBar />}
+      {offers.includes('popup') && <OfferPopup force={offerQ === 'popup'} />}
       {hero ? <HeroV2 design={hero} shop={heroShop} /> : <HeroShowcase />}
       {heroShop === 'strip' && <HeroShopStrip />}
+      {offers.includes('banner') && <OfferBanner />}
       <section className="hs-formwrap">
         <div className="wrap">
           <HeroForm layout="bar" />

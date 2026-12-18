@@ -1,5 +1,5 @@
-import { useEffect, useRef } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import { releaseStage } from '../three/engine.js';
 import { useSite } from '../lib/site.jsx';
 import usePage from '../lib/usePage.js';
@@ -18,14 +18,22 @@ const splitLoc = (name) => {
 // Mr. Seshagiri Raju card in the leadership section (set false to hide the whole card)
 const SHOW_CEO = true; // card shown again; only the "CEO & Co-Founder" title is hidden
 
+// About Us top videos layout (Dec 2026)
+const VID_LAYOUT = 'wide'; // Dec 2026: both videos side by side, full screen width ('single' = one big video with branch buttons; '' = previous)
+// videos at the very top of the page, heading underneath (true, Dec 2026); false = heading first (previous)
+const VIDS_FIRST = true;
+// branch videos play by themselves, always muted, loop forever, no controls (true, Dec 2026); false = cards with play button and controls (previous)
+const VIDS_AMBIENT = true;
+
 export default function About() {
   const ref = usePage('about');
   const { img, wa, locations, t } = useSite(); // photos from the database (Admin → Website → Page images)
   // two videos side by side in the top section (Admin → Website → About videos); none added = the live 3D wardrobe as before
   // previous: const heroVideos = [t('about.video.1'), t('about.video.2')].filter(hasVideo);
   const VID_DEFAULTS = [
-    { caption: 'About Deeraj Interiors — Precision Design Experts', tag: '', poster: '/img/living-1.jpg' },
-    { caption: 'Live 3D — built panel by panel', tag: 'yes', poster: '/img/kitchen-2.jpg' }
+    // Dec 2026: branch names (previous: 'About Deeraj Interiors — Precision Design Experts' / 'Live 3D — built panel by panel')
+    { caption: 'Suchitra-Kompally Experience Centre', tag: 'yes', poster: '/img/living-1.jpg' },
+    { caption: 'Nanakramguda-Hitech City Experience Centre', tag: 'yes', poster: '/img/kitchen-2.jpg' }
   ];
   const heroVideos = [1, 2].map((n, i) => {
     const cap = t(`about.video.${n}.caption`);
@@ -33,12 +41,17 @@ export default function About() {
     return { n, value: t(`about.video.${n}`), caption: cap === '-' ? '' : cap || VID_DEFAULTS[i].caption, tag: (tag || VID_DEFAULTS[i].tag) === 'yes', poster: img(`about.video.${n}.poster`, VID_DEFAULTS[i].poster) };
   }).filter((x) => hasVideo(x.value));
   const cardRefs = [useRef(null), useRef(null)];
+  // video layout: 'wide' (both side by side, full screen width), 'single' (one big full-width video with
+  // branch buttons), '' = previous (two cards inside the page width). Preview: /about?vids=wide | single | old
+  const vidQ = new URLSearchParams(useLocation().search).get('vids');
+  const vidLayout = vidQ === 'old' ? '' : (['wide', 'single'].includes(vidQ) ? vidQ : VID_LAYOUT);
+  const [vidSel, setVidSel] = useState(0);
   const playOnly = (i) => cardRefs.forEach((r, k) => { if (k !== i && r.current) r.current.pause(); }); // one video with sound at a time
   const playNext = (i) => { const j = (i + 1) % heroVideos.length; playOnly(j); if (cardRefs[j].current) cardRefs[j].current.play(); };
   useEffect(() => { if (heroVideos.length) releaseStage('st-about'); }, [heroVideos.length]); // stop the 3D wardrobe when videos are shown
   return (
     <div ref={ref} className="page" id="p-about" data-page="about">
-      <section className="ab2-hero">
+      <section className={'ab2-hero' + (VIDS_FIRST && heroVideos.length ? ' vids-first' : '')}>
         <div className="wrap">
           <div className={'ab2-hero-grid' + (heroVideos.length ? ' has-vcards' : '')}>
             <div className="rise">
@@ -55,11 +68,20 @@ export default function About() {
               </div>
             </div>
             {heroVideos.length ? (
-              <div key="hero-videos" className={'ab2-vcards n-' + heroVideos.length}>
+              <div key="hero-videos" className={'ab2-vcards n-' + heroVideos.length + (vidLayout ? ` is-${vidLayout}` : '')}>
+                {vidLayout === 'single' && heroVideos.length > 1 && (
+                  <div className="ab2-vswitch" role="tablist" aria-label="Choose branch video">
+                    {heroVideos.map((v, i) => (
+                      <button key={v.n} type="button" role="tab" aria-selected={vidSel === i} className={vidSel === i ? 'on' : ''}
+                        onClick={() => { playOnly(-1); setVidSel(i); }}>{v.caption || `Video ${v.n}`}</button>
+                    ))}
+                  </div>
+                )}
                 {/* previous (silent looping videos): {heroVideos.map((v, i) => <div className="ab2-vid" key={i}><PageVideo value={v} title={`Deeraj Interiors video ${i + 1}`} /></div>)} */}
-                {heroVideos.map((v, i) => (
+                {heroVideos.map((v, i) => (vidLayout === 'single' && i !== Math.min(vidSel, heroVideos.length - 1)) ? null : (
                   <VideoCard key={v.n} ref={cardRefs[i]} value={v.value} title={v.caption || `Deeraj Interiors video ${v.n}`} caption={v.caption} tag={v.tag} poster={v.poster}
-                    onPlay={() => playOnly(i)} onNext={heroVideos.length > 1 ? () => playNext(i) : undefined} />
+                    ambient={VIDS_AMBIENT}
+                    onPlay={() => playOnly(i)} onNext={heroVideos.length > 1 ? () => (vidLayout === 'single' ? setVidSel((i + 1) % heroVideos.length) : playNext(i)) : undefined} />
                 ))}
               </div>
             ) : (

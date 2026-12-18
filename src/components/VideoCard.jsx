@@ -18,7 +18,7 @@ const FULL = <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />;
 
 const clock = (s) => { s = Math.max(0, Math.floor(s || 0)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 
-const VideoCard = forwardRef(function VideoCard({ value, title, caption, tag, poster, onNext, onPlay }, outer) {
+const VideoCard = forwardRef(function VideoCard({ value, title, caption, tag, poster, onNext, onPlay, ambient }, outer) {
   const v = videoEmbed(value);
   const box = useRef(null);
   const vid = useRef(null);
@@ -39,6 +39,25 @@ const VideoCard = forwardRef(function VideoCard({ value, title, caption, tag, po
   const isFile = v.kind === 'video';
   const yt = (v.src.match(/youtube\.com\/embed\/([\w-]{11})/) || [])[1];
   const cover = poster || (yt ? `https://img.youtube.com/vi/${yt}/hqdefault.jpg` : '');
+
+  // ambient (Dec 2026): plays by itself, always muted, loops forever, no controls or play button
+  if (ambient) {
+    const keepMuted = (el) => { if (el) { el.muted = true; el.defaultMuted = true; el.volume = 0; const p = el.play(); if (p) p.catch(() => {}); } };
+    return (
+      <div className="vcard is-ambient is-started is-playing">
+        {isFile && (
+          <video ref={keepMuted} src={media(v.src)} poster={poster || undefined} autoPlay muted loop playsInline preload="auto"
+            disablePictureInPicture controlsList="nodownload nofullscreen noremoteplayback" onVolumeChange={(e) => { if (!e.target.muted) e.target.muted = true; }}
+            onEnded={(e) => { e.target.currentTime = 0; e.target.play().catch(() => {}); }} aria-label={title} />
+        )}
+        {!isFile && (
+          <iframe src={yt ? `https://www.youtube.com/embed/${yt}?autoplay=1&mute=1&loop=1&playlist=${yt}&controls=0&rel=0&playsinline=1&modestbranding=1&disablekb=1&fs=0&iv_load_policy=3` : v.src} title={title}
+            allow="autoplay; encrypted-media" referrerPolicy="strict-origin-when-cross-origin" tabIndex={-1} />
+        )}
+        {caption && (tag ? <span className="vcard-tag"><span className="dot" />{caption}</span> : <span className="vcard-cap">{caption}</span>)}
+      </div>
+    );
+  }
 
   const start = () => {
     setStarted(true);

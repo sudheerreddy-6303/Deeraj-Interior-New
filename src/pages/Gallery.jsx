@@ -6,6 +6,9 @@ import GalleryGrid from '../components/GalleryGrid.jsx';
 // Photos and videos from Admin → Gallery (true) or only the original fixed photos (false).
 const USE_ADMIN_GALLERY = true;
 
+// "Our happy clients" section — hidden on request (Dec 2026). true = show again
+const SHOW_CLIENTS = false;
+
 // Gallery page (project photos and customers). The 3D design studio moved to pages/Design3D.jsx (/3d-design).
 // Gallery page. Content and layout come from the Deeraj Interiors design; 3D stages and
 // animations are attached by usePage() after the page renders.
@@ -26,6 +29,7 @@ export default function Gallery() {
           {USE_ADMIN_GALLERY ? <GalleryGrid /> : <PhotoGrid />}
         </div>
       </section>
+      {SHOW_CLIENTS && (
       <section className="section" id="gallery-clients">
         <div className="wrap">
           <div className="sec-head">
@@ -76,6 +80,7 @@ export default function Gallery() {
           </div>
         </div>
       </section>
+      )}
     </div>
   );
 }

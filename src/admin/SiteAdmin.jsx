@@ -303,6 +303,13 @@ const FIELDS = [
   ['Franchise page', [
     ['franchise.formUrl', 'Google Form link for the "Scan here" QR code (empty = QR hidden)']
   ]],
+  // moved to its own screen (Admin → Website → Festival offer):
+  //   ['Festival offer popup (home page) – poster: Page images → "Festival offer"', [
+  //     ['offer.show', 'Show the offer popup? Type no to switch it off, leave empty to show it'],
+  //     ['offer.tag', 'Offer name (e.g. Christmas offer, Sankranti offer)'], ['offer.title', 'Offer in one line (read by search engines and screen readers)'],
+  //     ['offer.btn', 'Button text (opens the free consultation form)'], ['offer.phones', 'Phone number(s) for "Call now", separated by commas']
+  //   ]],
+
   ['Social media (empty = icon hidden)', [
     ['social.instagram', 'Instagram link'], ['social.facebook', 'Facebook link'], ['social.youtube', 'YouTube link'], ['social.linkedin', 'LinkedIn link']
   ]]
@@ -597,6 +604,100 @@ export function AboutVideosAdmin({ onAuthError }) {
             </div>
           );
         })}
+      </div>
+    </>
+  );
+}
+
+/* ---------------- Festival offer (Admin → Website → Festival offer) ---------------- */
+// One poster that pops up when the home page opens. Upload a new poster for each festival,
+// switch it on/off, or delete it when the festival is over (then nothing pops up until the next poster).
+// Saved with the website photos (offer.poster) and texts (offer.show, offer.tag, offer.btn, offer.phones).
+export function FestivalOfferAdmin({ onAuthError }) {
+  const { raw, save, upload, notify } = useSiteData(onAuthError);
+  const [confirm, confirmEl] = useConfirm();
+  const [busy, setBusy] = useState('');
+  const [f, setF] = useState(null);
+  const site = useMemo(() => (raw ? makeSite(raw) : null), [raw]);
+  useEffect(() => { if (raw && !f) { const tx = raw.texts || {}; setF({ tag: tx['offer.tag'] || '', btn: tx['offer.btn'] || '', phones: tx['offer.phones'] || '' }); } }, [raw]); // eslint-disable-line react-hooks/exhaustive-deps
+  if (!raw || !f) return <Spinner />;
+  const texts = raw.texts || {};
+  const own = raw.images || {};
+  const isOn = texts['offer.show'] !== 'no';
+  const poster = site.img('offer.poster', '/img/offers/christmas-offer.jpg');
+  const saveTexts = (patch, msg) => { const next = { ...texts }; Object.entries(patch).forEach(([k, v]) => { if (v) next[k] = v; else delete next[k]; }); return save('texts', next, msg); };
+
+  const pick = async (file) => {
+    if (!file) return;
+    if (!file.type.startsWith('image/')) { notify('Please choose an image (JPG, PNG or WebP).', 'danger'); return; }
+    if (file.size > 10 * 1024 * 1024) { notify('The poster is larger than 10 MB.', 'danger'); return; }
+    setBusy('up');
+    const u = await upload(file, 'Offer poster');
+    if (u && await save('images', { ...own, 'offer.poster': u }, 'New offer poster uploaded')) await saveTexts({ 'offer.show': '' }, 'New offer poster is live on the home page');
+    setBusy('');
+  };
+  const toggle = async () => { setBusy('on'); await saveTexts({ 'offer.show': isOn ? 'no' : '' }, isOn ? 'Offer popup switched off' : 'Offer popup switched on'); setBusy(''); };
+  const remove = async () => {
+    const ok = await confirm({ title: 'Delete this offer poster?', body: 'The popup stops showing on the home page. Upload a new poster any time for the next festival.', ok: 'Delete poster', danger: true });
+    if (!ok) return;
+    setBusy('del');
+    const n = { ...own }; delete n['offer.poster'];
+    if (await save('images', n, 'Offer poster deleted')) await saveTexts({ 'offer.show': 'no' }, 'Offer poster deleted – the popup is off');
+    setBusy('');
+  };
+  const saveDetails = async () => { setBusy('txt'); await saveTexts({ 'offer.tag': f.tag.trim(), 'offer.btn': f.btn.trim(), 'offer.phones': f.phones.trim() }, 'Offer details saved'); setBusy(''); };
+
+  return (
+    <>
+      <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+        <div>
+          <h1 className="h3 mb-1">Festival offer</h1>
+          <p className="small text-secondary mb-0">Your offer poster pops up when someone opens the home page (once per visit).</p>
+        </div>
+        <a className="btn btn-outline-primary" href="/?offer=popup" target="_blank" rel="noopener noreferrer">Preview on the website</a>
+      </div>
+      <Note />
+      {confirmEl}
+      <div className="row g-4">
+        <div className="col-lg-5">
+          <div className="card border-0 shadow-sm">
+            <div className="card-body">
+              <div className="d-flex align-items-center justify-content-between mb-3">
+                <b>Current poster</b>
+                {isOn ? <span className="badge text-bg-success">Showing on the website</span> : <span className="badge text-bg-secondary">Off – not showing</span>}
+              </div>
+              {isOn || own['offer.poster']
+                ? <img src={poster} alt="Current festival offer poster" className="w-100 rounded border" style={{ maxHeight: 520, objectFit: 'contain', background: '#f3f5f8', opacity: isOn ? 1 : 0.45 }} />
+                : <div className="rounded border d-grid text-center text-secondary" style={{ minHeight: 260, placeItems: 'center', background: '#f3f5f8' }}><span>No poster.<br />Upload one for the next festival.</span></div>}
+              <div className="d-flex flex-wrap gap-2 mt-3">
+                <label className={'btn btn-primary mb-0 flex-grow-1' + (busy ? ' disabled' : '')}>
+                  {busy === 'up' ? 'Uploading…' : 'Upload new poster'}
+                  <input type="file" accept="image/*" hidden disabled={!!busy} onChange={(e) => { pick(e.target.files[0]); e.target.value = ''; }} />
+                </label>
+                {(isOn || own['offer.poster']) && <button type="button" className="btn btn-outline-secondary" disabled={!!busy} onClick={toggle}>{isOn ? 'Switch off' : 'Switch on'}</button>}
+                {(isOn || own['offer.poster']) && <button type="button" className="btn btn-outline-danger" disabled={!!busy} onClick={remove}>Delete poster</button>}
+              </div>
+              <small className="text-secondary d-block mt-2">Upright poster works best (for example 1080 × 1350 px), JPG or PNG, up to 10 MB. Uploading a new poster switches the popup on.</small>
+            </div>
+          </div>
+        </div>
+        <div className="col-lg-7">
+          <div className="card border-0 shadow-sm">
+            <div className="card-body">
+              <b className="d-block mb-3">Offer details</b>
+              <label className="form-label small mb-1" htmlFor="fo-tag">Offer name</label>
+              <input id="fo-tag" className="form-control mb-3" maxLength={60} placeholder="Christmas offer" value={f.tag} onChange={(e) => setF((x) => ({ ...x, tag: e.target.value }))} />
+              <label className="form-label small mb-1" htmlFor="fo-btn">Button text (opens the free consultation form)</label>
+              <input id="fo-btn" className="form-control mb-3" maxLength={40} placeholder="Claim the offer" value={f.btn} onChange={(e) => setF((x) => ({ ...x, btn: e.target.value }))} />
+              <label className="form-label small mb-1" htmlFor="fo-ph">Phone number for "Call now" (more than one: separate with commas)</label>
+              <input id="fo-ph" className="form-control mb-3" maxLength={80} placeholder="9014300930, 9000700930" value={f.phones} onChange={(e) => setF((x) => ({ ...x, phones: e.target.value }))} />
+              <button type="button" className="btn btn-primary" disabled={!!busy} onClick={saveDetails}>{busy === 'txt' ? 'Saving…' : 'Save details'}</button>
+              <hr className="my-4" />
+              <p className="small text-secondary mb-1"><b>Each festival:</b> upload the new poster → change the offer name → Save.</p>
+              <p className="small text-secondary mb-0"><b>After the festival:</b> press <b>Delete poster</b> (or Switch off to keep it for next year).</p>
+            </div>
+          </div>
+        </div>
       </div>
     </>
   );
