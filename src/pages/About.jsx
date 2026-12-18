@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { releaseStage } from '../three/engine.js';
+// previous: import { releaseStage } from '../three/engine.js';
+import { loadEngine } from '../lib/engine-loader.js';
 import { useSite } from '../lib/site.jsx';
 import usePage from '../lib/usePage.js';
 import PageVideo, { hasVideo } from '../components/PageVideo.jsx';
@@ -48,7 +49,7 @@ export default function About() {
   const [vidSel, setVidSel] = useState(0);
   const playOnly = (i) => cardRefs.forEach((r, k) => { if (k !== i && r.current) r.current.pause(); }); // one video with sound at a time
   const playNext = (i) => { const j = (i + 1) % heroVideos.length; playOnly(j); if (cardRefs[j].current) cardRefs[j].current.play(); };
-  useEffect(() => { if (heroVideos.length) releaseStage('st-about'); }, [heroVideos.length]); // stop the 3D wardrobe when videos are shown
+  useEffect(() => { if (heroVideos.length) loadEngine().then((m) => m.releaseStage('st-about')).catch(() => {}); }, [heroVideos.length]); // previous: releaseStage('st-about') directly // stop the 3D wardrobe when videos are shown
   return (
     <div ref={ref} className="page" id="p-about" data-page="about">
       <section className={'ab2-hero' + (VIDS_FIRST && heroVideos.length ? ' vids-first' : '')}>

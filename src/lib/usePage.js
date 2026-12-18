@@ -1,6 +1,9 @@
 import { useEffect, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
-import { mountPage, showDesignFor } from '../three/engine.js';
+// previous: import { mountPage, showDesignFor } from '../three/engine.js';
+// Speed (Dec 2026): the 3D engine (three.js, ~600 KB) now loads in the background after the page
+// is visible, instead of being downloaded before anything can show.
+import { loadEngine } from './engine-loader.js';
 import { initReveal, initTabs, initHeroSlider } from './effects.js';
 
 const TITLES = {
@@ -30,12 +33,15 @@ export default function usePage(name) {
     void TITLES;
     const root = ref.current;
     if (!root) return undefined;
-    const cleanups = [mountPage(name), initReveal(root), initTabs(root), initHeroSlider(root)];
+    // previous: const cleanups = [mountPage(name), initReveal(root), initTabs(root), initHeroSlider(root)];
+    let off = null; let gone = false;
+    loadEngine().then((m) => { if (!gone) off = m.mountPage(name); }).catch(() => {});
+    const cleanups = [() => { gone = true; if (off) off(); }, initReveal(root), initTabs(root), initHeroSlider(root)];
     return () => cleanups.forEach((f) => f && f());
   }, [name]);
 
   // gallery sub-links pick the matching 3D design category
-  useEffect(() => { if (name === 'gallery' || name === 'design3d') showDesignFor(hash); }, [name, hash]);
+  useEffect(() => { if (name === 'gallery' || name === 'design3d') loadEngine().then((m) => m.showDesignFor(hash)).catch(() => {}); }, [name, hash]); // previous: showDesignFor(hash) directly
 
   return ref;
 }

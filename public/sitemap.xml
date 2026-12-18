@@ -11,4 +11,10 @@
   <url><loc>https://www.deerajinteriors.com/franchise</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://www.deerajinteriors.com/store</loc><changefreq>daily</changefreq><priority>0.9</priority></url>
   <url><loc>https://www.deerajinteriors.com/contact</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <!-- local search pages (Dec 2026) -->
+  <url><loc>https://www.deerajinteriors.com/interior-designers-hyderabad</loc><changefreq>monthly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://www.deerajinteriors.com/interior-designers-kompally</loc><changefreq>monthly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://www.deerajinteriors.com/interior-designers-hitech-city</loc><changefreq>monthly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://www.deerajinteriors.com/modular-kitchens-hyderabad</loc><changefreq>monthly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://www.deerajinteriors.com/wardrobes-hyderabad</loc><changefreq>monthly</changefreq><priority>0.9</priority></url>
 </urlset>

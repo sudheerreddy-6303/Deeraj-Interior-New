@@ -1,3 +1,4 @@
+import { AREA_LINKS } from '../lib/areas.js'; // Google (Dec 2026)
 import { Link } from 'react-router-dom';
 import { useSite } from '../lib/site.jsx';
 import FloatingActions from './FloatingActions.jsx';
@@ -140,6 +141,7 @@ export default function Footer() {
             </div>
           </div>
 
+          <nav className="ft-areas" aria-label="Interior designers near you">{AREA_LINKS.map(([to, label]) => <Link key={to} to={to}>{label}</Link>)}</nav>{/* Google (Dec 2026) */}
           <div className="ft-bottom">
             <span>© Copyright Deeraj Technologies Private Limited. All rights reserved.</span>
             <span className="ft-motto"><i aria-hidden="true" />Design <b aria-hidden="true">|</b> Manufacture <b aria-hidden="true">|</b> Execute</span>

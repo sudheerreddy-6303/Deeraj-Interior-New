@@ -30,7 +30,13 @@ const PAGES = {
   '/store': ['Online Home Décor Store – Wall Art, Mirrors, Furniture | Deeraj Interiors',
     'Shop wall art, mirrors, sculptures, tableware and furniture online. Secure online payment, free delivery across Hyderabad on bigger orders.', '/img/franchise-decor-hd.jpg'],
   '/contact': ['Contact Us – Experience Centres in Kompally & Hitech City | Deeraj Interiors',
-    'Call, WhatsApp or visit Deeraj Interiors at Suchitra-Kompally, Nanakramguda-Hitech City or our Medchal factory. Book a free consultation.']
+    'Call, WhatsApp or visit Deeraj Interiors at Suchitra-Kompally, Nanakramguda-Hitech City or our Medchal factory. Book a free consultation.'],
+  // Google (Dec 2026): local search pages (text in lib/areas.js)
+  '/interior-designers-hyderabad': ['Interior Designers in Hyderabad – Homes, Kitchens & Offices | Deeraj Interiors', 'Interior designers in Hyderabad with our own 15,000 sq.ft modular factory. Full home interiors, modular kitchens and wardrobes, 45-day handover, 25-year warranty and a free 3D design.', '/img/living-1.jpg'],
+  '/interior-designers-kompally': ['Interior Designers in Kompally & Suchitra, Hyderabad | Deeraj Interiors', 'Interior designers in Kompally with an experience centre at Suchitra Circle. Modular kitchens, wardrobes and full home interiors made in our Medchal factory. Free 3D design.', '/img/kitchen-1.jpg'],
+  '/interior-designers-hitech-city': ['Interior Designers in Hitech City, Gachibowli & Nanakramguda | Deeraj Interiors', 'Interior designers near Hitech City, Gachibowli, Financial District and Kokapet, with an experience centre at Nanakramguda. Modular kitchens, wardrobes, full homes and offices.', '/img/bedroom-1.jpg'],
+  '/modular-kitchens-hyderabad': ['Modular Kitchens in Hyderabad – L-Shaped, Parallel, Island | Deeraj Interiors', 'Modular kitchens in Hyderabad made in our own Medchal factory: L-shaped, parallel, U-shaped and island kitchens with a 25-year warranty. See your kitchen in 3D for free.', '/img/kitchen-2.jpg'],
+  '/wardrobes-hyderabad': ['Modular Wardrobes in Hyderabad – Sliding, Hinged, Walk-in | Deeraj Interiors', 'Sliding, hinged and walk-in wardrobes in Hyderabad, made to measure in our own Medchal factory with a 25-year warranty. Free 3D design and 45-day handover.', '/img/wardrobe-1.jpg']
 };
 
 function setMeta(attr, key, content) {

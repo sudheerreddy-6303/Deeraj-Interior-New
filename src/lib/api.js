@@ -40,8 +40,32 @@ export async function api(path, { method = 'GET', body, auth = false, form } = {
 }
 
 /** Upload one photo or video (admin). Returns { url, type }. */
-export function uploadFile(file) {
+export async function uploadFile(file) {
+  file = await shrinkPhoto(file); // speed (Dec 2026): large photos are resized before upload; previous: sent as-is
   const form = new FormData();
   form.append('file', file);
   return api('/admin/upload', { method: 'POST', form, auth: true });
+}
+
+/* Speed (Dec 2026): a phone/camera photo is often 4–10 MB. Website visitors never need more than
+   2400 px, so JPG/WebP photos over 700 KB (or PNGs over 1.5 MB) are resized to at most 2400 px and saved
+   at high quality — usually 300–700 KB, with no visible difference. GIFs, videos and small files are unchanged. */
+const PHOTO_MAX = 2400;
+async function shrinkPhoto(file) {
+  try {
+    const type = (file && file.type) || '';
+    const big = (/^image\/(jpeg|webp)$/.test(type) && file.size > 700 * 1024) || (type === 'image/png' && file.size > 1.5 * 1024 * 1024);
+    if (!big || typeof createImageBitmap !== 'function') return file;
+    const bmp = await createImageBitmap(file);
+    const k = Math.min(1, PHOTO_MAX / Math.max(bmp.width, bmp.height));
+    const w = Math.round(bmp.width * k); const h = Math.round(bmp.height * k);
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    c.getContext('2d').drawImage(bmp, 0, 0, w, h);
+    if (bmp.close) bmp.close();
+    const out = type === 'image/png' ? 'image/webp' : type; // PNG → WebP keeps transparency
+    const blob = await new Promise((ok) => c.toBlob(ok, out, 0.86));
+    if (!blob || blob.size >= file.size) return file;
+    const name = file.name.replace(/\.[^.]+$/, '') + (out === 'image/webp' ? '.webp' : '.jpg');
+    return new File([blob], name, { type: out });
+  } catch (e) { return file; }
 }
