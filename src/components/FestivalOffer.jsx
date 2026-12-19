@@ -52,6 +52,10 @@ export function OfferBar() {
 // true (Dec 2026): the popup opens every time the home page is opened or refreshed;
 // false = only once per browser visit (previous — after closing it, it stayed hidden until the browser tab was closed)
 const POP_EVERY_LOAD = true;
+// where the popup opens (Dec 2026): 'corner' = small card at the bottom-right, the page stays usable;
+// 'center' = big popup in the middle with a dark background (previous)
+const POP_PLACE = 'corner';
+const backClass = POP_PLACE === 'corner' ? 'fo-pop-back fo-corner' : 'fo-pop-back';
 export function OfferPopup({ force }) {
   const { tx, photo, poster } = useOffer();
   const [open, setOpen] = useState(false);
@@ -70,8 +74,8 @@ export function OfferPopup({ force }) {
   if (!open) return null;
   if (poster && poster !== '/') {
     return createPortal((
-      <div className="fo-pop-back" onClick={close}>
-        <div className="fo-poster-pop" role="dialog" aria-modal="true" aria-label={tx('offer.tag')} onClick={(e) => e.stopPropagation()}>
+      <div className={backClass} onClick={POP_PLACE === 'corner' ? undefined : close}>{/* previous: className="fo-pop-back" onClick={close} */}
+        <div className="fo-poster-pop" role="dialog" aria-modal={POP_PLACE !== 'corner'} aria-label={tx('offer.tag')} onClick={(e) => e.stopPropagation()}>
           <button type="button" className="fo-x fo-pop-x" aria-label="Close offer" onClick={close}>×</button>
           <img src={poster} alt={`${tx('offer.tag')}: ${tx('offer.title')}`} />
           <div className="fo-poster-actions">
@@ -83,8 +87,8 @@ export function OfferPopup({ force }) {
     ), document.body);
   }
   return createPortal((
-    <div className="fo-pop-back" onClick={close}>
-      <div className="fo-pop" role="dialog" aria-modal="true" aria-labelledby="fo-pop-title" onClick={(e) => e.stopPropagation()}>
+    <div className={backClass} onClick={POP_PLACE === 'corner' ? undefined : close}>{/* previous: className="fo-pop-back" onClick={close} */}
+      <div className="fo-pop" role="dialog" aria-modal={POP_PLACE !== 'corner'} aria-labelledby="fo-pop-title" onClick={(e) => e.stopPropagation()}>
         <button type="button" className="fo-x fo-pop-x" aria-label="Close offer" onClick={close}>×</button>
         <div className="fo-pop-ph"><img src={photo} alt="" /><span className="fo-chip"><Spark />{tx('offer.tag')}</span></div>
         <div className="fo-pop-tx">

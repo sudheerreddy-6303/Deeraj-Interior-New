@@ -2943,3 +2943,22 @@ body { background: var(--bg); }
 .ft-areas { display: flex; flex-wrap: wrap; gap: 6px 20px; padding: 18px 0 0; margin-top: 18px; border-top: 1px solid rgba(255,255,255,.12); font-size: 14px; }
 .ft-areas a { color: rgba(255,255,255,.72); }
 .ft-areas a:hover { color: #fff; }
+
+/* Festival offer popup in the bottom-right corner (Dec 2026): no dark background, the page stays usable.
+   Sits to the left of the round WhatsApp/Instagram/YouTube buttons and above "Free consultation". */
+.fo-pop-back.fo-corner { inset: auto; right: calc(86px + env(safe-area-inset-right, 0px)); bottom: calc(86px + env(safe-area-inset-bottom, 0px)); padding: 0; background: none; display: block; z-index: 1040; animation: foCornerIn .45s cubic-bezier(.2,.8,.2,1); }
+.fo-corner .fo-poster-pop { width: 270px; max-height: none; border-radius: 14px; box-shadow: 0 24px 50px -12px rgba(15, 24, 34, .45), 0 0 0 1px rgba(15, 24, 34, .08); }
+.fo-corner .fo-poster-pop img { max-height: calc(100vh - 230px); }
+.fo-corner .fo-poster-actions { padding: 10px; gap: 8px; }
+.fo-corner .fo-poster-actions .btn { padding: 8px 10px; font-size: 14px; }
+.fo-corner .fo-pop-x { width: 30px; height: 30px; right: 8px; top: 8px; font-size: 20px; box-shadow: 0 2px 8px rgba(0,0,0,.2); }
+.fo-corner .fo-pop { width: 300px; grid-template-columns: 1fr; border-radius: 14px; }
+.fo-corner .fo-pop-ph { min-height: 150px; } .fo-corner .fo-pop-tx { padding: 18px; } .fo-corner .fo-pop-tx h2 { font-size: 20px; }
+@keyframes foCornerIn { from { opacity: 0; transform: translateY(24px) scale(.96); } to { opacity: 1; transform: none; } }
+@media (max-width: 640px) {
+  .fo-pop-back.fo-corner { right: calc(80px + env(safe-area-inset-right, 0px)); bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
+  .fo-corner .fo-poster-pop { width: min(220px, calc(100vw - 100px)); }
+  .fo-corner .fo-poster-pop img { max-height: calc(100vh - 260px); }
+  .fo-corner .fo-poster-actions { flex-direction: column; }
+}
+@media (prefers-reduced-motion: reduce) { .fo-pop-back.fo-corner { animation: none; } }
